@@ -1,0 +1,30 @@
+---
+import type { BacklinkItem } from "../../types/content.ts";
+
+interface Props {
+  backlinks: BacklinkItem[];
+  title?: string;
+}
+
+const { backlinks = [], title = "反向链接" } = Astro.props;
+---
+
+{backlinks.length > 0 && (
+  <div class="backlinks">
+    <h3>{title}</h3>
+    <ul class="overflow">
+      {backlinks.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            class="internal"
+            data-slug={item.slug}
+            title={item.excerpt ?? item.title}
+          >
+            {item.title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}

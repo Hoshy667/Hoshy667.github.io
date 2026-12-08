@@ -1,0 +1,12 @@
+---
+interface Props {
+  title: string;
+  href?: string;
+}
+
+const { title, href = "/" } = Astro.props;
+---
+
+<h2 class="page-title">
+  <a href={href}>{title}</a>
+</h2>

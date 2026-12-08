@@ -1,0 +1,654 @@
+/* ==========================================================================
+   Academic Homepage Components (acad-*)
+   Flat hairline editorial aesthetic matching docs/template-visual-spec.md §8
+   Zero bulky SaaS cards; strictly uses exact Quartz light/dark tokens.
+   ========================================================================== */
+
+/* Hero & Dark/Light-Safe Editorial Line-Art Banner */
+.acad-hero {
+  margin-bottom: 1.5rem;
+}
+
+.acad-banner {
+  width: 100%;
+  margin: 0.5rem 0 1.25rem;
+  background: transparent;
+  color: var(--dark);
+  overflow: hidden;
+}
+
+.acad-banner svg,
+.acad-banner-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 195px;
+  color: var(--dark);
+}
+
+.acad-banner-caption {
+  margin: 0.35rem 0 0;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--gray);
+}
+
+.acad-identity-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 0.7rem;
+  font-size: 0.93rem;
+  color: var(--darkgray);
+}
+
+.acad-role {
+  color: var(--dark);
+  font-weight: 600;
+}
+
+.acad-meta-sep {
+  color: var(--gray);
+}
+
+.acad-section-intro {
+  margin: 0.4rem 0 0.75rem;
+  color: var(--darkgray);
+}
+
+.acad-research-keywords {
+  font-size: 0.82rem;
+  color: var(--gray);
+}
+
+.acad-folder-link {
+  font-size: 0.82rem;
+}
+
+.acad-news-earlier {
+  margin-top: 0.75rem;
+}
+
+.acad-news-earlier-body {
+  padding: 0.65rem 0.85rem 0.25rem;
+}
+
+.acad-pub-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.85rem 0 1rem;
+}
+
+.acad-pub-filter-subrows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.acad-filter-label {
+  font-size: 0.8rem;
+  color: var(--gray);
+  margin-right: 0.15rem;
+}
+
+.acad-pub-inline-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-left: auto;
+}
+
+.acad-pub-tag {
+  font-size: 0.76rem;
+}
+
+.acad-pub-empty {
+  padding: 1.25rem 1rem;
+  text-align: center;
+  border: 1px dashed var(--lightgray);
+  border-radius: var(--radius-md);
+  color: var(--gray);
+  font-size: 0.9rem;
+}
+
+.acad-pub-more {
+  margin-top: 0.85rem;
+  font-size: 0.92rem;
+}
+
+.acad-cv-primary {
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.acad-cv-org {
+  color: var(--secondary);
+}
+
+.acad-cv-loc,
+.acad-cv-sep {
+  color: var(--gray);
+  font-size: 0.86rem;
+}
+
+.acad-cv-summary {
+  margin: 0.25rem 0 0;
+  font-size: 0.92rem;
+}
+
+.acad-cv-highlights {
+  margin: 0.35rem 0 0;
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+}
+
+.acad-cv-quick-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.acad-friend-desc {
+  color: var(--gray);
+  font-size: 0.9rem;
+}
+
+.acad-writing-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.acad-bio-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+@media (max-width: 640px) {
+  .acad-bio-row {
+    flex-direction: column-reverse;
+    gap: 1rem;
+  }
+}
+
+.acad-bio-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.acad-bio-main p:first-child {
+  margin-top: 0;
+}
+
+.acad-avatar {
+  flex: 0 0 auto;
+  width: 104px;
+  height: 104px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--lightgray);
+  object-fit: cover;
+  margin: 0;
+}
+
+/* Academic Social & Identity Pill Bar */
+.acad-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acad-social-pill,
+.acad-socials a.acad-social-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background-color: var(--highlight);
+  color: var(--secondary);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 0.16rem 0.6rem;
+  font-family: var(--bodyFont);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.45rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.acad-social-pill:hover {
+  color: var(--tertiary);
+  border-color: var(--lightgray);
+}
+
+.acad-social-pill.copied {
+  color: var(--tertiary);
+  border-color: var(--tertiary);
+}
+
+/* Research Interests */
+.acad-research-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.acad-research-item {
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--lightgray);
+  transition: border-color 0.2s ease;
+}
+
+.acad-research-item:hover {
+  border-left-color: var(--secondary);
+}
+
+.acad-research-title {
+  margin: 0 0 0.2rem;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.acad-research-summary {
+  margin: 0 0 0.4rem;
+  font-size: 0.94rem;
+  color: var(--darkgray);
+}
+
+.acad-research-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+/* News / Timeline (reuses Quartz section-ul tabular alignment) */
+.acad-news-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+}
+
+.acad-news-row {
+  display: grid;
+  grid-template-columns: fit-content(7em) minmax(0, 1fr);
+  gap: 0.25rem 0.9rem;
+  align-items: baseline;
+  margin-bottom: 0.65rem;
+}
+
+@media (max-width: 560px) {
+  .acad-news-row {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 0.8rem;
+  }
+}
+
+.acad-news-date {
+  font-family: var(--codeFont);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--gray);
+  white-space: nowrap;
+}
+
+.acad-news-body {
+  color: var(--darkgray);
+  font-size: 0.96rem;
+  line-height: 1.55;
+}
+
+.acad-news-row.is-highlight .acad-news-date {
+  color: var(--secondary);
+  font-weight: 600;
+}
+
+/* Publications Filter Pills & Flat Hairline Editorial Rows */
+.acad-pub-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.85rem 0 1.2rem;
+  align-items: center;
+}
+
+.acad-filter-pill {
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--darkgray);
+  cursor: pointer;
+  border-radius: var(--radius-pill);
+  padding: 0.24rem 0.75rem;
+  font-family: var(--bodyFont);
+  font-size: 0.85rem;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.acad-filter-pill:hover {
+  border-color: var(--secondary);
+  color: var(--secondary);
+}
+
+.acad-filter-pill.is-active {
+  background: var(--secondary);
+  color: var(--light);
+  border-color: var(--secondary);
+  font-weight: 600;
+}
+
+.acad-pub-count {
+  margin: 0 0 0.5rem;
+  font-size: 0.86rem;
+  color: var(--gray);
+}
+
+.acad-pub-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+}
+
+.acad-pub-row {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--lightgray);
+}
+
+.acad-pub-row:last-child {
+  border-bottom: none;
+}
+
+.acad-pub-row[hidden] {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .acad-pub-row {
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+}
+
+.acad-pub-thumb {
+  flex: 0 0 132px;
+  width: 132px;
+  height: 84px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--lightgray);
+  object-fit: cover;
+  margin: 0.15rem 0 0;
+}
+
+.acad-pub-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.acad-pub-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+}
+
+.acad-pub-badge {
+  display: inline-block;
+  background-color: var(--highlight);
+  color: var(--secondary);
+  border-radius: var(--radius-sm);
+  padding: 0.08rem 0.48rem;
+  font-family: var(--codeFont);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.acad-pub-award {
+  display: inline-block;
+  border: 1px solid var(--tertiary);
+  color: var(--tertiary);
+  background: transparent;
+  border-radius: var(--radius-sm);
+  padding: 0.04rem 0.45rem;
+  font-family: var(--codeFont);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.acad-pub-title {
+  margin: 0.2rem 0 0.25rem;
+  font-size: 1.04rem;
+  font-weight: 700;
+  line-height: 1.48;
+  color: var(--dark);
+}
+
+.acad-pub-authors {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.48;
+  color: var(--darkgray);
+}
+
+.acad-pub-self {
+  font-weight: 700;
+  color: var(--dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--tertiary);
+}
+
+.acad-pub-tldr {
+  margin: 0.35rem 0 0;
+  font-size: 0.88rem;
+  color: var(--darkgray);
+  opacity: 0.82;
+}
+
+.acad-pub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.acad-pub-btn,
+.acad-pub-actions a.acad-pub-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid var(--lightgray);
+  background: transparent;
+  color: var(--secondary);
+  border-radius: var(--radius-sm);
+  padding: 0.1rem 0.48rem;
+  font-family: var(--codeFont);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.acad-pub-btn:hover,
+.acad-pub-actions a.acad-pub-btn:hover {
+  border-color: var(--secondary);
+  color: var(--tertiary);
+}
+
+.acad-pub-btn[aria-expanded="true"] {
+  border-color: var(--secondary);
+  background: var(--highlight);
+}
+
+.acad-pub-btn.is-note-link,
+.acad-pub-actions a.acad-pub-btn.is-note-link {
+  background: var(--highlight);
+  border-color: transparent;
+}
+
+.acad-pub-btn.is-note-link:hover,
+.acad-pub-actions a.acad-pub-btn.is-note-link:hover {
+  border-color: var(--tertiary);
+}
+
+/* Expandable BibTeX Drawer — elevated Copy button & clear top strip so <pre> never occludes clicks */
+.acad-bibtex-drawer {
+  position: relative;
+  margin-top: 0.65rem;
+  border: 1px solid var(--lightgray);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--lightgray) 22%, var(--light));
+  padding: 0.65rem 0.85rem;
+}
+
+.acad-bibtex-drawer[hidden] {
+  display: none;
+}
+
+.acad-bibtex-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--lightgray) 70%, transparent);
+}
+
+.acad-bibtex-drawer pre,
+.acad-bibtex-pre {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 0.79rem;
+  line-height: 1.5;
+  color: var(--darkgray);
+}
+
+.acad-bibtex-drawer:has(> .acad-bibtex-copy) > pre,
+.acad-bibtex-drawer:has(> .acad-bibtex-copy) > .acad-bibtex-pre {
+  padding-top: 2.05rem;
+}
+
+.acad-bibtex-copy {
+  position: relative;
+  z-index: 5;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--darkgray);
+  border-radius: var(--radius-sm);
+  padding: 0.16rem 0.55rem;
+  font-family: var(--codeFont);
+  font-size: 0.74rem;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.acad-bibtex-drawer > .acad-bibtex-copy {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+}
+
+.acad-bibtex-copy:hover {
+  border-color: var(--secondary);
+  color: var(--secondary);
+}
+
+.acad-bibtex-copy.copied {
+  border-color: var(--tertiary);
+  color: var(--tertiary);
+}
+
+/* CV / Experience 2-Column Rows */
+.acad-cv-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+}
+
+.acad-cv-row {
+  display: grid;
+  grid-template-columns: fit-content(9.5em) minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--lightgray) 60%, transparent);
+}
+
+.acad-cv-row:last-child {
+  border-bottom: none;
+}
+
+@media (max-width: 600px) {
+  .acad-cv-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.acad-cv-period {
+  font-family: var(--codeFont);
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--gray);
+  white-space: nowrap;
+}
+
+.acad-cv-detail h3 {
+  margin: 0 0 0.2rem;
+  font-size: 1rem;
+  color: var(--dark);
+}
+
+.acad-cv-detail p {
+  margin: 0.2rem 0 0;
+  font-size: 0.92rem;
+}
+
+.acad-cv-sub {
+  color: var(--gray);
+  font-size: 0.86rem;
+}
+
+/* Friend Links (友链) */
+.acad-friend-list {
+  padding-left: 1.25rem;
+  margin: 0.65rem 0 0;
+}
+
+.acad-friend-list li {
+  margin: 0.25rem 0;
+}
+
+/* Recent Writing Compact Home List */
+.acad-recent-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.65rem 0 0;
+}

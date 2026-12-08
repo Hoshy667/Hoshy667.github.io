@@ -1,0 +1,105 @@
+---
+import type { ExplorerNode } from "../../types/shell.ts";
+
+interface Props {
+  nodes: ExplorerNode[];
+  currentPath: string;
+}
+
+const { nodes, currentPath } = Astro.props;
+
+const normalizePath = (raw: string): string => {
+  try {
+    const decoded = decodeURI(raw || "/");
+    return decoded.replace(/\/+$/, "") || "/";
+  } catch {
+    return (raw || "/").replace(/\/+$/, "") || "/";
+  }
+};
+
+const normalizedCurrent = normalizePath(currentPath);
+
+const containsActive = (node: ExplorerNode): boolean => {
+  if (normalizePath(node.href) === normalizedCurrent) return true;
+  if (!node.children || node.children.length === 0) return false;
+  return node.children.some((child) => containsActive(child));
+};
+---
+
+{nodes.map((node) => {
+  const isFolder = node.kind === "folder" || (Array.isArray(node.children) && node.children.length > 0);
+  const normalizedHref = normalizePath(node.href);
+  const isActive = normalizedHref === normalizedCurrent;
+  const hasActiveDescendant = isFolder && containsActive(node);
+  const shouldOpen = Boolean(node.defaultOpen || hasActiveDescendant);
+  const prefix = node.icon ?? (isFolder ? "📁" : "📄");
+  const displayTitle = node.title.startsWith(prefix) ? node.title : `${prefix} ${node.title}`;
+
+  if (isFolder) {
+    const folderKey = node.folderPath || node.slug || normalizedHref;
+    return (
+      <li>
+        <div
+          class="folder-container nav-folder-title tree-item-self"
+          data-folderpath={folderKey}
+        >
+          <button
+            type="button"
+            class="folder-toggle-btn"
+            data-folder-toggle={folderKey}
+            aria-label={`展开或折叠 ${node.title}`}
+            aria-expanded={shouldOpen ? "true" : "false"}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="12"
+              height="12"
+              viewBox="5 8 14 8"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="folder-icon"
+              aria-hidden="true"
+            >
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <a
+            href={node.href}
+            class:list={["folder-button", { active: isActive }]}
+            data-nav-href={normalizedHref}
+          >
+            <span class="folder-title">{displayTitle}</span>
+            {typeof node.count === "number" && (
+              <span class="folder-count">{node.count}</span>
+            )}
+          </a>
+        </div>
+        {node.children && node.children.length > 0 && (
+          <div
+            class:list={["folder-outer", { open: shouldOpen }]}
+            data-folder-content={folderKey}
+          >
+            <ul class="content tree-item-children">
+              <Astro.self nodes={node.children} currentPath={currentPath} />
+            </ul>
+          </div>
+        )}
+      </li>
+    );
+  }
+
+  return (
+    <li>
+      <a
+        href={node.href}
+        class:list={["nav-file-title", "tree-item-self", { active: isActive }]}
+        data-nav-href={normalizedHref}
+      >
+        {displayTitle}
+      </a>
+    </li>
+  );
+})}

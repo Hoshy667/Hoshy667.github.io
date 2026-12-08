@@ -1,0 +1,102 @@
+---
+import type { ProfileData } from "../../types/academic.ts";
+import { renderInlineMarkdown } from "../../lib/academic/loader.ts";
+import EditorialBanner from "./EditorialBanner.astro";
+import SocialLinks from "./SocialLinks.astro";
+
+interface Props {
+  profile: ProfileData;
+  showBanner?: boolean;
+}
+
+const { profile, showBanner = true } = Astro.props;
+---
+
+<section class="acad-hero">
+  {showBanner && <EditorialBanner subtitle={profile.bannerSubtitle} />}
+
+  <div class="acad-bio-row">
+    <div class="acad-bio-main">
+      <p class="acad-identity-meta">
+        <span class="acad-role">{profile.role}</span>
+        <span class="acad-meta-sep" aria-hidden="true">·</span>
+        {
+          profile.affiliationUrl ? (
+            <a
+              class="external"
+              href={profile.affiliationUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {profile.affiliation}
+            </a>
+          ) : (
+            <span>{profile.affiliation}</span>
+          )
+        }
+        {
+          profile.location && (
+            <>
+              <span class="acad-meta-sep" aria-hidden="true">·</span>
+              <span>{profile.location}</span>
+            </>
+          )
+        }
+      </p>
+
+      <div class="acad-bio-paragraphs">
+        {
+          profile.bioParagraphs.map((para) => (
+            <p set:html={renderInlineMarkdown(para)} />
+          ))
+        }
+      </div>
+    </div>
+
+    {
+      profile.avatar && (
+        <img
+          class="acad-avatar"
+          src={profile.avatar}
+          alt={profile.avatarAlt ?? `${profile.name} portrait`}
+          width="104"
+          height="104"
+          loading="eager"
+        />
+      )
+    }
+  </div>
+
+  <SocialLinks
+    socials={profile.socials}
+    emailUser={profile.emailUser}
+    emailDomain={profile.emailDomain}
+  />
+</section>
+
+<style>
+  .acad-identity-meta {
+    margin: 0 0 0.75rem;
+    font-size: 0.92rem;
+    color: var(--gray);
+    line-height: 1.5;
+  }
+
+  .acad-role {
+    color: var(--darkgray);
+    font-weight: 600;
+  }
+
+  .acad-meta-sep {
+    margin: 0 0.35rem;
+    opacity: 0.7;
+  }
+
+  .acad-bio-paragraphs p:first-child {
+    margin-top: 0;
+  }
+
+  .acad-bio-paragraphs p:last-child {
+    margin-bottom: 0;
+  }
+</style>

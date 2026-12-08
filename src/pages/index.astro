@@ -1,0 +1,205 @@
+---
+import QuartzLayout from "../layouts/QuartzLayout.astro";
+import LocalGraph from "../components/content/LocalGraph.astro";
+import RecentNotes from "../components/content/RecentNotes.astro";
+import EditorialBanner from "../components/academic/EditorialBanner.astro";
+import ProfileHero from "../components/academic/ProfileHero.astro";
+import ResearchInterests from "../components/academic/ResearchInterests.astro";
+import NewsTimeline from "../components/academic/NewsTimeline.astro";
+import PublicationList from "../components/academic/PublicationList.astro";
+import {
+  getNavigationData,
+  getNewsData,
+  getProfileData,
+  getPublicationsData,
+  getResearchData,
+  toTagSlug,
+} from "../lib/academic/loader.ts";
+import { getRecentWriting } from "../lib/markdown/index.ts";
+import type { TocHeading } from "../types/shell.ts";
+
+const nav = getNavigationData();
+const profile = getProfileData();
+const research = getResearchData();
+const publicationsData = getPublicationsData();
+const newsData = getNewsData();
+const recentWriting = await getRecentWriting(4);
+
+const hasNews = newsData.items.length > 0;
+const hasSelectedPubs = publicationsData.publications.some((p) => p.selected);
+
+const headings: TocHeading[] = [
+  { depth: 2, slug: "hello", text: "你好" },
+  { depth: 2, slug: "research", text: "研究方向" },
+  ...(hasNews ? [{ depth: 2, slug: "news", text: "最新动态" }] : []),
+  ...(hasSelectedPubs
+    ? [{ depth: 2, slug: "publications", text: "代表论文" }]
+    : []),
+  { depth: 2, slug: "recent-writing", text: "近期写作" },
+  ...(nav.friendLinks.length > 0
+    ? [{ depth: 2, slug: "friends", text: "友链" }]
+    : []),
+];
+
+function formatIsoDate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+---
+
+<QuartzLayout
+  title="Welcome"
+  description={profile.tagline}
+  currentPath="/"
+  slug="index"
+  pageType="home"
+  headings={headings}
+  showRightSidebar={true}
+  showToc={true}
+  showReaderMode={true}
+>
+  <Fragment slot="before-article">
+    <h1 class="article-title">Welcome</h1>
+    <p show-comma="true" class="content-meta">
+      <span>{profile.nameNative ? `${profile.nameNative} · ${profile.name}` : profile.name}</span>
+      <span>{profile.role}</span>
+    </p>
+  </Fragment>
+
+  <EditorialBanner subtitle={profile.bannerSubtitle} />
+
+  <h2 id="hello">你好</h2>
+  <ProfileHero profile={profile} showBanner={false} />
+
+  <hr />
+
+  <h2 id="research">研究方向</h2>
+  <ResearchInterests research={research} />
+
+  {
+    hasNews && (
+      <>
+        <hr />
+        <h2 id="news">最新动态</h2>
+        <NewsTimeline items={newsData.items} initialCount={5} />
+      </>
+    )
+  }
+
+  {
+    hasSelectedPubs && (
+      <>
+        <hr />
+        <h2 id="publications">代表论文</h2>
+        <PublicationList
+          publications={publicationsData.publications}
+          mode="selected"
+          showTags={false}
+        />
+      </>
+    )
+  }
+
+  <hr />
+
+  <h2 id="recent-writing">近期写作</h2>
+  {
+    recentWriting.length > 0 ? (
+      <>
+        <ul class="section-ul acad-recent-list">
+          {recentWriting.map((item) => (
+            <li class="section-li">
+              <div class="section">
+                <p class="meta">
+                  <time datetime={item.pubDate.toISOString()}>
+                    {formatIsoDate(item.pubDate)}
+                  </time>
+                </p>
+                <div class="desc">
+                  <h3>
+                    <a
+                      href={item.href}
+                      class="internal"
+                      data-slug={item.slug}
+                    >
+                      {item.title}
+                    </a>
+                  </h3>
+                </div>
+                {item.tags.length > 0 && (
+                  <ul class="tags">
+                    {item.tags.slice(0, 3).map((tag) => (
+                      <li>
+                        <a
+                          class="internal tag-link"
+                          href={`/tags/${encodeURIComponent(toTagSlug(tag))}`}
+                        >
+                          {tag}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="acad-writing-links">
+          <a class="internal" href="/blog">浏览全部博客 →</a>
+          <span aria-hidden="true"> · </span>
+          <a class="internal" href="/notes">进入思考笔记目录 →</a>
+          <span aria-hidden="true"> · </span>
+          <a class="internal" href="/tags">按标签探索 →</a>
+        </p>
+      </>
+    ) : (
+      <p>
+        浏览 <a class="internal" href="/blog">博客</a> 与{" "}
+        <a class="internal" href="/notes">思考笔记</a>。
+      </p>
+    )
+  }
+
+  {
+    nav.friendLinks.length > 0 && (
+      <>
+        <hr />
+        <h2 id="friends">友链</h2>
+        <ul class="acad-friend-list">
+          {nav.friendLinks.map((friend) => (
+            <li>
+              <a
+                class="external"
+                href={friend.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {friend.name}
+              </a>
+              {friend.description && (
+                <span class="acad-friend-desc"> — {friend.description}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+
+  <LocalGraph currentSlug="index" slot="right-sidebar-top" />
+  <RecentNotes limit={4} slot="right-sidebar-bottom" />
+</QuartzLayout>
+
+<style>
+  .acad-writing-links {
+    margin: 0.75rem 0 0;
+    font-size: 0.94rem;
+  }
+
+  .acad-friend-desc {
+    color: var(--gray);
+    font-size: 0.92rem;
+  }
+</style>

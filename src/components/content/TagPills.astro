@@ -1,0 +1,23 @@
+---
+import { tagToSlug } from "../../lib/markdown/slug.ts";
+
+interface Props {
+  tags: string[];
+  compact?: boolean;
+  class?: string;
+}
+
+const { tags = [], compact = false, class: className = "" } = Astro.props;
+---
+
+{tags.length > 0 && (
+  <ul class:list={["tags", { "tags-compact": compact }, className]}>
+    {tags.map((tag) => (
+      <li>
+        <a class="internal tag-link" href={`/tags/${tagToSlug(tag)}`}>
+          {tag}
+        </a>
+      </li>
+    ))}
+  </ul>
+)}

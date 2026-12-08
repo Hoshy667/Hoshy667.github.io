@@ -1,0 +1,95 @@
+/* ==========================================================================
+   Design Tokens — Faithful to kinnari-notes.vercel.app (Quartz v5.0.0)
+   Light Mode (:root) & Dark Mode (:root[saved-theme="dark"], default)
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Core 9-token Quartz Palette — Light Mode (exact live values) */
+  --light: #faf8f8;
+  --lightgray: #e5e5e5;
+  --gray: #b8b8b8;
+  --darkgray: #4e4e4e;
+  --dark: #2b2b2b;
+  --secondary: #284b63;
+  --tertiary: #84a59d;
+  --highlight: #8f9fa926;
+  --textHighlight: #fff23688;
+
+  /* Accent HSL components (--secondary) */
+  --accent-h: 204;
+  --accent-s: 42%;
+  --accent-l: 27%;
+
+  /* Typography — Self-hosted LXGW WenKai + CJK system fallbacks */
+  --titleFont: "LXGW WenKai", "PingFang SC", "Hiragino Sans GB", "Noto Serif CJK SC", system-ui, -apple-system, sans-serif;
+  --headerFont: "LXGW WenKai", "PingFang SC", "Hiragino Sans GB", "Noto Serif CJK SC", system-ui, -apple-system, sans-serif;
+  --bodyFont: "LXGW WenKai", "PingFang SC", "Hiragino Sans GB", "Noto Serif CJK SC", system-ui, -apple-system, sans-serif;
+  --codeFont: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Obsidian / Quartz v5 Semantic Compatibility Aliases */
+  --background-primary: var(--light);
+  --background-primary-alt: var(--light);
+  --background-secondary: var(--lightgray);
+  --background-secondary-alt: var(--lightgray);
+  --background-modifier-border: var(--lightgray);
+  --background-modifier-border-hover: var(--gray);
+  --background-modifier-border-focus: var(--secondary);
+  --text-normal: var(--darkgray);
+  --text-muted: var(--gray);
+  --text-faint: var(--gray);
+  --text-accent: var(--secondary);
+  --text-accent-hover: var(--tertiary);
+  --text-on-accent: var(--light);
+  --text-on-accent-inverted: var(--dark);
+  --text-highlight-bg: var(--textHighlight);
+  --interactive-normal: var(--light);
+  --interactive-hover: var(--lightgray);
+  --interactive-accent: var(--secondary);
+  --interactive-accent-hover: var(--tertiary);
+  --nav-item-color: var(--darkgray);
+  --nav-item-color-hover: var(--dark);
+  --nav-item-color-active: var(--secondary);
+  --nav-item-background-hover: var(--lightgray);
+  --nav-item-background-active: var(--highlight);
+  --tag-background: var(--highlight);
+  --tag-color: var(--secondary);
+  --tag-background-hover: var(--lightgray);
+  --icon-color: var(--darkgray);
+  --icon-color-hover: var(--dark);
+  --icon-color-active: var(--secondary);
+  --divider-color: var(--lightgray);
+  --link-color: var(--secondary);
+  --link-color-hover: var(--tertiary);
+
+  /* Global Geometry & Elevation */
+  --radius-sm: 4px;
+  --radius-md: 5px;
+  --radius-lg: 7px;
+  --radius-pill: 999px;
+  --sidebar-width: 320px;
+  --page-max-width: 1500px;
+  --top-horizon: 6rem;
+  --search-z-index: 999;
+}
+
+:root[saved-theme="dark"] {
+  color-scheme: dark;
+
+  /* Core 9-token Quartz Palette — Dark Mode (exact live values, default) */
+  --light: #161618;
+  --lightgray: #393639;
+  --gray: #646464;
+  --darkgray: #d4d4d4;
+  --dark: #ebebec;
+  --secondary: #7b97aa;
+  --tertiary: #84a59d;
+  --highlight: #8f9fa926;
+  --textHighlight: #b3aa0288;
+
+  /* Accent HSL components (--secondary) */
+  --accent-h: 204;
+  --accent-s: 22%;
+  --accent-l: 57%;
+}

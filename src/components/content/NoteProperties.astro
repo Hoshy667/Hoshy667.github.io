@@ -1,0 +1,149 @@
+---
+import type { NotePropertyRow, WritingSummary } from "../../types/content.ts";
+import {
+  CATEGORY_LABELS,
+  formatDateIso,
+  MATURITY_LABELS,
+  tagToSlug,
+} from "../../lib/markdown/slug.ts";
+
+interface Props {
+  entry: WritingSummary;
+  defaultOpen?: boolean;
+}
+
+const { entry, defaultOpen = false } = Astro.props;
+
+const rows: NotePropertyRow[] = [];
+
+rows.push({
+  key: "date",
+  label: "date",
+  value: formatDateIso(entry.pubDate),
+  type: "date",
+});
+
+if (entry.updatedDate) {
+  rows.push({
+    key: "updated",
+    label: "updated",
+    value: formatDateIso(entry.updatedDate),
+    type: "date",
+  });
+}
+
+if (entry.kind === "blog") {
+  rows.push({
+    key: "category",
+    label: "category",
+    value: CATEGORY_LABELS[entry.category] ?? entry.category,
+    type: "text",
+  });
+  if (entry.series) {
+    rows.push({
+      key: "series",
+      label: "series",
+      value: entry.series,
+      type: "text",
+    });
+  }
+} else {
+  rows.push({
+    key: "status",
+    label: "status",
+    value: MATURITY_LABELS[entry.maturity] ?? entry.maturity,
+    type: "status",
+  });
+  rows.push({
+    key: "folder",
+    label: "folder",
+    value: entry.folderLabel,
+    type: "link",
+    href: `/notes/${entry.folder}`,
+  });
+}
+
+if (entry.aliases.length > 0) {
+  rows.push({
+    key: "aliases",
+    label: "aliases",
+    value: entry.aliases.join(", "),
+    type: "text",
+  });
+}
+
+if (entry.tags.length > 0) {
+  rows.push({
+    key: "tags",
+    label: "tags",
+    value: entry.tags,
+    type: "tags",
+  });
+}
+
+if (entry.kind === "note" && entry.paperRef) {
+  const metaParts = [
+    entry.paperRef.authors,
+    entry.paperRef.venue,
+    entry.paperRef.year ? String(entry.paperRef.year) : undefined,
+  ].filter(Boolean);
+  const label = metaParts.length
+    ? `${entry.paperRef.title} (${metaParts.join(" · ")})`
+    : entry.paperRef.title;
+  rows.push({
+    key: "paper",
+    label: "paper",
+    value: label,
+    type: entry.paperRef.url ? "link" : "text",
+    href: entry.paperRef.url,
+  });
+}
+---
+
+{entry.showProperties && rows.length > 0 && (
+  <details class="note-properties" open={defaultOpen || undefined}>
+    <summary class="note-properties-header">
+      <span class="note-properties-title">Properties</span>
+      <span class="note-properties-count">{rows.length}</span>
+    </summary>
+    <div class="note-properties-body">
+      <table class="note-properties-table">
+        <tbody>
+          {rows.map((row) => (
+            <tr class="note-properties-row">
+              <th scope="row" class="note-properties-key">{row.label}</th>
+              <td class="note-properties-val">
+                {row.type === "tags" && Array.isArray(row.value) ? (
+                  <div class="note-properties-tags">
+                    {row.value.map((tag) => (
+                      <a class="internal tag-link" href={`/tags/${tagToSlug(tag)}`}>
+                        {tag}
+                      </a>
+                    ))}
+                  </div>
+                ) : row.type === "link" && row.href ? (
+                  row.href.startsWith("http") ? (
+                    <a
+                      class="external external-link"
+                      href={row.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {row.value}
+                    </a>
+                  ) : (
+                    <a class="internal" href={row.href}>
+                      {row.value}
+                    </a>
+                  )
+                ) : (
+                  <span>{Array.isArray(row.value) ? row.value.join(", ") : row.value}</span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+)}

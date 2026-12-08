@@ -1,0 +1,214 @@
+---
+---
+
+<div class="popover" id="link-popover" role="tooltip" aria-hidden="true" data-link-popover>
+  <div class="popover-inner" data-popover-inner></div>
+</div>
+
+<script>
+  let popoverAbort: AbortController | null = null;
+  const htmlCache = new Map<string, { title: string; bodyHtml: string }>();
+
+  function normUrlKey(href: string): string {
+    try {
+      const u = new URL(href, window.location.origin);
+      return decodeURI(u.pathname).replace(/\/+$/, "") || "/";
+    } catch {
+      return href;
+    }
+  }
+
+  async function fetchPreview(href: string): Promise<{ title: string; bodyHtml: string } | null> {
+    const key = normUrlKey(href);
+    if (htmlCache.has(key)) return htmlCache.get(key)!;
+
+    try {
+      const res = await fetch(href, { headers: { Accept: "text/html" } });
+      if (!res.ok) return null;
+      const text = await res.text();
+      const doc = new DOMParser().parseFromString(text, "text/html");
+      const title =
+        doc.querySelector(".article-title")?.textContent?.trim() ||
+        doc.querySelector("h1")?.textContent?.trim() ||
+        doc.title;
+      const article = doc.querySelector("main.center article");
+      if (!article) return null;
+
+      // Clone, strip executable/embedded tags, duplicate DOM ids, and inline event attrs
+      const clone = article.cloneNode(true) as HTMLElement;
+      clone
+        .querySelectorAll("script, style, iframe, object, embed, .clipboard-button")
+        .forEach((el) => el.remove());
+
+      clone.querySelectorAll("*").forEach((el) => {
+        if (el.hasAttribute("id")) {
+          el.removeAttribute("id");
+        }
+        for (const attr of Array.from(el.attributes)) {
+          const name = attr.name.toLowerCase();
+          const val = attr.value.trim().toLowerCase();
+          if (name.startsWith("on")) {
+            el.removeAttribute(attr.name);
+          } else if (
+            (name === "href" || name === "src" || name === "xlink:href") &&
+            val.startsWith("javascript:")
+          ) {
+            el.removeAttribute(attr.name);
+          }
+        }
+      });
+
+      const payload = { title, bodyHtml: clone.innerHTML };
+      htmlCache.set(key, payload);
+      return payload;
+    } catch {
+      return null;
+    }
+  }
+
+  function initPopovers() {
+    popoverAbort?.abort();
+    popoverAbort = new AbortController();
+    const { signal } = popoverAbort;
+
+    const popover = document.querySelector<HTMLElement>("[data-link-popover]");
+    const inner = popover?.querySelector<HTMLElement>("[data-popover-inner]");
+    if (!popover || !inner) return;
+
+    let showTimer: number | null = null;
+    let hideTimer: number | null = null;
+    let activeAnchor: HTMLAnchorElement | null = null;
+
+    const clearTimers = () => {
+      if (showTimer !== null) {
+        window.clearTimeout(showTimer);
+        showTimer = null;
+      }
+      if (hideTimer !== null) {
+        window.clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+    };
+
+    const hidePopover = () => {
+      clearTimers();
+      popover.classList.remove("active-popover");
+      popover.setAttribute("aria-hidden", "true");
+      activeAnchor = null;
+    };
+
+    const scheduleHide = () => {
+      if (hideTimer !== null) window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(hidePopover, 180);
+    };
+
+    const positionPopover = (anchor: HTMLAnchorElement) => {
+      const rect = anchor.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const popWidth = Math.min(480, vw - 32);
+      const popHeight = 320;
+
+      let left = rect.left;
+      if (left + popWidth > vw - 16) {
+        left = Math.max(16, vw - popWidth - 16);
+      }
+
+      let top = rect.bottom + 8;
+      if (top + popHeight > vh - 16 && rect.top > popHeight + 24) {
+        top = rect.top - popHeight - 8;
+      }
+
+      popover.style.left = `${Math.round(left)}px`;
+      popover.style.top = `${Math.round(Math.max(12, top))}px`;
+    };
+
+    const isEligible = (el: EventTarget | null): HTMLAnchorElement | null => {
+      if (!window.matchMedia("(min-width: 801px)").matches) return null;
+      if (!(el instanceof Element)) return null;
+      const anchor = el.closest<HTMLAnchorElement>("a.internal");
+      if (!anchor) return null;
+      if (
+        anchor.classList.contains("broken") ||
+        anchor.classList.contains("tag-link") ||
+        anchor.closest(".popover, .explorer, .toc, .breadcrumb-container, .search-container")
+      ) {
+        return null;
+      }
+      const href = anchor.getAttribute("href");
+      if (!href || href.startsWith("#") || href.startsWith("http")) return null;
+      if (normUrlKey(href) === normUrlKey(window.location.pathname)) return null;
+      return anchor;
+    };
+
+    document.addEventListener(
+      "mouseover",
+      (ev) => {
+        const anchor = isEligible(ev.target);
+        if (!anchor) return;
+        if (anchor === activeAnchor && popover.classList.contains("active-popover")) {
+          if (hideTimer !== null) {
+            window.clearTimeout(hideTimer);
+            hideTimer = null;
+          }
+          return;
+        }
+
+        clearTimers();
+        activeAnchor = anchor;
+
+        showTimer = window.setTimeout(async () => {
+          const href = anchor.getAttribute("href");
+          if (!href) return;
+          const preview = await fetchPreview(href);
+          if (!preview || activeAnchor !== anchor) return;
+          inner.innerHTML = "";
+          const titleEl = document.createElement("div");
+          titleEl.className = "popover-title";
+          titleEl.textContent = preview.title;
+          const bodyWrap = document.createElement("div");
+          bodyWrap.innerHTML = preview.bodyHtml;
+          inner.append(titleEl, bodyWrap);
+          positionPopover(anchor);
+          popover.classList.add("active-popover");
+          popover.setAttribute("aria-hidden", "false");
+        }, 220);
+      },
+      { signal }
+    );
+
+    document.addEventListener(
+      "mouseout",
+      (ev) => {
+        const anchor = isEligible(ev.target);
+        if (!anchor) return;
+        const related = ev.relatedTarget;
+        if (related instanceof Node && (popover.contains(related) || anchor.contains(related))) {
+          return;
+        }
+        if (showTimer !== null) {
+          window.clearTimeout(showTimer);
+          showTimer = null;
+        }
+        scheduleHide();
+      },
+      { signal }
+    );
+
+    popover.addEventListener(
+      "mouseenter",
+      () => {
+        if (hideTimer !== null) {
+          window.clearTimeout(hideTimer);
+          hideTimer = null;
+        }
+      },
+      { signal }
+    );
+
+    popover.addEventListener("mouseleave", scheduleHide, { signal });
+    document.addEventListener("astro:before-preparation", hidePopover, { signal });
+  }
+
+  document.addEventListener("astro:page-load", initPopovers);
+</script>

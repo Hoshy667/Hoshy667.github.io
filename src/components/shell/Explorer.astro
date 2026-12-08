@@ -1,0 +1,289 @@
+---
+import type { ExplorerNode, QuickNavLink } from "../../types/shell.ts";
+import ExplorerBranch from "./ExplorerBranch.astro";
+
+interface Props {
+  quickLinks?: QuickNavLink[];
+  nodes: ExplorerNode[];
+  currentPath: string;
+  title?: string;
+}
+
+const { quickLinks = [], nodes, currentPath, title = "探索" } = Astro.props;
+
+const normalizePath = (raw: string): string => {
+  try {
+    return decodeURI(raw || "/").replace(/\/+$/, "") || "/";
+  } catch {
+    return (raw || "/").replace(/\/+$/, "") || "/";
+  }
+};
+
+const normalizedCurrent = normalizePath(currentPath);
+
+const isQuickActive = (link: QuickNavLink): boolean => {
+  const hrefNorm = normalizePath(link.href);
+  if (hrefNorm === "/") return normalizedCurrent === "/";
+  if (link.matchPrefix) {
+    return normalizedCurrent.startsWith(normalizePath(link.matchPrefix));
+  }
+  return normalizedCurrent === hrefNorm || normalizedCurrent.startsWith(`${hrefNorm}/`);
+};
+---
+
+<div class="explorer nav-files-container" data-explorer>
+  <!-- Mobile Hamburger / Close Button -->
+  <button
+    type="button"
+    class="mobile-explorer"
+    data-mobile-explorer-toggle
+    aria-label="打开导航菜单"
+    aria-expanded="false"
+    aria-controls="explorer-drawer"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="icon-open"
+      aria-hidden="true"
+    >
+      <line x1="4" x2="20" y1="12" y2="12"></line>
+      <line x1="4" x2="20" y1="6" y2="6"></line>
+      <line x1="4" x2="20" y1="18" y2="18"></line>
+    </svg>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="icon-close"
+      aria-hidden="true"
+    >
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
+    </svg>
+  </button>
+
+  <!-- Desktop Collapsible Header -->
+  <button
+    type="button"
+    class="title-button explorer-toggle desktop-explorer"
+    data-desktop-explorer-toggle
+    aria-expanded="true"
+    aria-controls="explorer-drawer"
+  >
+    <h2>{title}</h2>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="14"
+      height="14"
+      viewBox="5 8 14 8"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="fold"
+      aria-hidden="true"
+    >
+      <polyline points="6 9 12 15 18 9"></polyline>
+    </svg>
+  </button>
+
+  <!-- Explorer Content (Sidebar Tree on Desktop / Full-Screen Drawer on Mobile) -->
+  <nav id="explorer-drawer" class="explorer-content" aria-label="站内目录树">
+    {quickLinks.length > 0 && (
+      <ul class="quick-nav-list">
+        {quickLinks.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class:list={["quick-nav-link", { active: isQuickActive(link) }]}
+              data-nav-href={normalizePath(link.href)}
+              data-match-prefix={link.matchPrefix ? normalizePath(link.matchPrefix) : undefined}
+            >
+              {link.icon && <span class="quick-nav-icon" aria-hidden="true">{link.icon}</span>}
+              <span>{link.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <ul class="explorer-ul overflow">
+      <ExplorerBranch nodes={nodes} currentPath={currentPath} />
+    </ul>
+  </nav>
+</div>
+
+<script>
+  const STORAGE_KEY = "kinnari-explorer-folders";
+  let explorerAbort: AbortController | null = null;
+
+  function normPath(raw: string): string {
+    try {
+      return decodeURI(raw || "/").replace(/\/+$/, "") || "/";
+    } catch {
+      return (raw || "/").replace(/\/+$/, "") || "/";
+    }
+  }
+
+  function loadFolderState(): Record<string, boolean> {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveFolderState(state: Record<string, boolean>) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {}
+  }
+
+  function initExplorer() {
+    explorerAbort?.abort();
+    explorerAbort = new AbortController();
+    const { signal } = explorerAbort;
+
+    document.body.classList.remove("mobile-no-scroll");
+
+    const explorer = document.querySelector<HTMLElement>("[data-explorer]");
+    if (!explorer) return;
+
+    const desktopToggle = explorer.querySelector<HTMLButtonElement>("[data-desktop-explorer-toggle]");
+    const mobileToggle = explorer.querySelector<HTMLButtonElement>("[data-mobile-explorer-toggle]");
+
+    const setMobileOpen = (open: boolean) => {
+      explorer.classList.toggle("mobile-open", open);
+      document.body.classList.toggle("mobile-no-scroll", open);
+      mobileToggle?.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+
+    if (desktopToggle) {
+      desktopToggle.addEventListener(
+        "click",
+        () => {
+          const collapsed = explorer.classList.toggle("collapsed");
+          desktopToggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+        },
+        { signal }
+      );
+    }
+
+    if (mobileToggle) {
+      mobileToggle.addEventListener(
+        "click",
+        () => {
+          const isOpen = explorer.classList.contains("mobile-open");
+          setMobileOpen(!isOpen);
+        },
+        { signal }
+      );
+    }
+
+    document.addEventListener(
+      "keydown",
+      (ev) => {
+        if (ev.key === "Escape" && explorer.classList.contains("mobile-open")) {
+          setMobileOpen(false);
+        }
+      },
+      { signal }
+    );
+
+    // Close mobile drawer when clicking any link inside
+    explorer.querySelectorAll<HTMLAnchorElement>(".explorer-content a").forEach((a) => {
+      a.addEventListener(
+        "click",
+        () => {
+          if (explorer.classList.contains("mobile-open")) {
+            setMobileOpen(false);
+          }
+        },
+        { signal }
+      );
+    });
+
+    // Hydrate active link using decoded pathname
+    const current = normPath(window.location.pathname);
+    explorer.querySelectorAll<HTMLAnchorElement>("[data-nav-href]").forEach((a) => {
+      const target = normPath(a.dataset.navHref || "");
+      const prefix = a.dataset.matchPrefix ? normPath(a.dataset.matchPrefix) : null;
+      const active =
+        a.classList.contains("quick-nav-link")
+          ? target === "/"
+            ? current === "/"
+            : prefix
+              ? current.startsWith(prefix)
+              : current === target || current.startsWith(`${target}/`)
+          : current === target;
+      a.classList.toggle("active", active);
+    });
+
+    // Restore saved folder open/closed state, then force-open ancestors of active link
+    const state = loadFolderState();
+    explorer.querySelectorAll<HTMLElement>("[data-folder-content]").forEach((panel) => {
+      const key = panel.dataset.folderContent;
+      if (!key) return;
+      if (typeof state[key] === "boolean") {
+        panel.classList.toggle("open", state[key]);
+        const btn = explorer.querySelector<HTMLButtonElement>(`[data-folder-toggle="${CSS.escape(key)}"]`);
+        btn?.setAttribute("aria-expanded", state[key] ? "true" : "false");
+      }
+    });
+
+    const activeLink = explorer.querySelector<HTMLAnchorElement>(".explorer-ul a.active");
+    if (activeLink) {
+      let parent = activeLink.closest<HTMLElement>(".folder-outer");
+      while (parent) {
+        parent.classList.add("open");
+        const key = parent.dataset.folderContent;
+        if (key) {
+          const btn = explorer.querySelector<HTMLButtonElement>(`[data-folder-toggle="${CSS.escape(key)}"]`);
+          btn?.setAttribute("aria-expanded", "true");
+        }
+        parent = parent.parentElement?.closest<HTMLElement>(".folder-outer") ?? null;
+      }
+    }
+
+    // Bind folder accordion toggles
+    explorer.querySelectorAll<HTMLButtonElement>("[data-folder-toggle]").forEach((btn) => {
+      btn.addEventListener(
+        "click",
+        (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const key = btn.dataset.folderToggle;
+          if (!key) return;
+          const panel = explorer.querySelector<HTMLElement>(`[data-folder-content="${CSS.escape(key)}"]`);
+          if (!panel) return;
+          const nowOpen = panel.classList.toggle("open");
+          btn.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+          const nextState = loadFolderState();
+          nextState[key] = nowOpen;
+          saveFolderState(nextState);
+        },
+        { signal }
+      );
+    });
+  }
+
+  document.addEventListener("astro:page-load", initExplorer);
+</script>

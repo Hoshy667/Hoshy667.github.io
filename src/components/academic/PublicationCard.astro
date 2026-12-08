@@ -1,0 +1,261 @@
+---
+import type { Publication } from "../../types/academic.ts";
+import { toTagSlug } from "../../lib/academic/loader.ts";
+
+interface Props {
+  publication: Publication;
+  showTags?: boolean;
+}
+
+const { publication: pub, showTags = false } = Astro.props;
+const drawerId = `bibtex-${pub.id}`;
+
+const externalActionEntries: Array<{ label: string; href: string }> = [];
+if (pub.links.pdf) externalActionEntries.push({ label: "PDF", href: pub.links.pdf });
+if (pub.links.arxiv) externalActionEntries.push({ label: "arXiv", href: pub.links.arxiv });
+if (pub.links.code) externalActionEntries.push({ label: "Code", href: pub.links.code });
+if (pub.links.project) externalActionEntries.push({ label: "Project", href: pub.links.project });
+if (pub.links.slides) externalActionEntries.push({ label: "Slides", href: pub.links.slides });
+if (pub.links.poster) externalActionEntries.push({ label: "Poster", href: pub.links.poster });
+if (pub.links.video) externalActionEntries.push({ label: "Video", href: pub.links.video });
+if (pub.links.demo) externalActionEntries.push({ label: "Demo", href: pub.links.demo });
+---
+
+<article
+  class="acad-pub-row"
+  id={`pub-${pub.id}`}
+  data-pub-id={pub.id}
+  data-year={String(pub.year)}
+  data-venue-type={pub.venueType}
+  data-selected={pub.selected ? "true" : "false"}
+  data-tags={pub.tags.join(",")}
+>
+  {
+    pub.thumbnail && (
+      <img
+        class="acad-pub-thumb"
+        src={pub.thumbnail}
+        alt={pub.thumbnailAlt ?? pub.title}
+        width="132"
+        height="84"
+        loading="lazy"
+      />
+    )
+  }
+
+  <div class="acad-pub-main">
+    <div class="acad-pub-meta">
+      <span class="acad-pub-badge" title={pub.venue}>
+        {pub.venueShort}
+      </span>
+      {pub.award && <span class="acad-pub-award">{pub.award}</span>}
+      {
+        showTags && pub.tags.length > 0 && (
+          <span class="acad-pub-inline-tags">
+            {pub.tags.map((tag) => (
+              <a
+                class="internal tag-link acad-pub-tag"
+                href={`/tags/${encodeURIComponent(toTagSlug(tag))}`}
+              >
+                {tag}
+              </a>
+            ))}
+          </span>
+        )
+      }
+    </div>
+
+    <div class="acad-pub-title">{pub.title}</div>
+
+    <div class="acad-pub-authors">
+      {
+        pub.authors.map((author, idx) => {
+          const suffix = `${author.isEqualContrib ? "*" : ""}${author.isCorresponding ? "†" : ""}`;
+          const nameNode = author.url ? (
+            <a
+              href={author.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class:list={[author.isSelf && "acad-pub-self"]}
+            >
+              {author.name}
+              {suffix}
+            </a>
+          ) : (
+            <span class:list={[author.isSelf && "acad-pub-self"]}>
+              {author.name}
+              {suffix}
+            </span>
+          );
+
+          return (
+            <>
+              {nameNode}
+              {idx < pub.authors.length - 1 ? ", " : ""}
+            </>
+          );
+        })
+      }
+    </div>
+
+    {pub.tldr && <p class="acad-pub-tldr">{pub.tldr}</p>}
+
+    <div class="acad-pub-actions">
+      {
+        externalActionEntries.map((action) => (
+          <a
+            class="acad-pub-btn"
+            href={action.href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {action.label}
+          </a>
+        ))
+      }
+
+      {
+        pub.links.noteSlug && (
+          <a
+            class="acad-pub-btn is-note-link internal"
+            href={pub.links.noteSlug}
+          >
+            Reading Note →
+          </a>
+        )
+      }
+
+      <button
+        type="button"
+        class="acad-pub-btn acad-bibtex-toggle"
+        aria-expanded="false"
+        aria-controls={drawerId}
+        data-bibtex-toggle={drawerId}
+      >
+        BibTeX
+      </button>
+    </div>
+
+    <div id={drawerId} class="acad-bibtex-drawer" hidden>
+      <pre class="acad-bibtex-pre" data-no-copy><code>{pub.bibtex.trim()}</code></pre>
+      <button
+        type="button"
+        class="acad-bibtex-copy"
+        data-bibtex-copy
+        aria-label={`复制 ${pub.title} 的 BibTeX`}
+      >
+        Copy
+      </button>
+    </div>
+  </div>
+</article>
+
+<script>
+  const BIBTEX_FLAG = "__acadBibtexBound";
+
+  async function copyBibtexText(text: string): Promise<boolean> {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fallback below
+      }
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "0";
+      ta.style.left = "0";
+      ta.style.width = "2em";
+      ta.style.height = "2em";
+      ta.style.padding = "0";
+      ta.style.border = "none";
+      ta.style.outline = "none";
+      ta.style.boxShadow = "none";
+      ta.style.background = "transparent";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus({ preventScroll: true });
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const legacyCopy = Reflect.get(document, "execCommand") as
+        | ((commandId: string) => boolean)
+        | undefined;
+      const ok = typeof legacyCopy === "function" ? legacyCopy.call(document, "copy") : false;
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  if (!(window as unknown as Record<string, boolean>)[BIBTEX_FLAG]) {
+    (window as unknown as Record<string, boolean>)[BIBTEX_FLAG] = true;
+
+    document.addEventListener("click", async (event) => {
+      const target = event.target as HTMLElement | null;
+
+      const toggleBtn = target?.closest<HTMLButtonElement>("[data-bibtex-toggle]");
+      if (toggleBtn) {
+        const drawerId = toggleBtn.dataset.bibtexToggle;
+        if (!drawerId) return;
+        const drawer = document.getElementById(drawerId);
+        if (!drawer) return;
+
+        const isHidden = drawer.hasAttribute("hidden");
+        if (isHidden) {
+          drawer.removeAttribute("hidden");
+          toggleBtn.setAttribute("aria-expanded", "true");
+          toggleBtn.classList.add("active");
+        } else {
+          drawer.setAttribute("hidden", "");
+          toggleBtn.setAttribute("aria-expanded", "false");
+          toggleBtn.classList.remove("active");
+        }
+        return;
+      }
+
+      const copyBtn = target?.closest<HTMLButtonElement>("[data-bibtex-copy]");
+      if (copyBtn) {
+        const drawer = copyBtn.closest(".acad-bibtex-drawer");
+        const codeEl = drawer?.querySelector("code");
+        const content = codeEl?.textContent?.trim();
+        if (!content) return;
+
+        const copied = await copyBibtexText(content);
+        copyBtn.textContent = copied ? "Copied ✓" : "Failed";
+        copyBtn.classList.add("copied");
+
+        const prevTimer = Number(copyBtn.dataset.resetTimer || "0");
+        if (prevTimer) window.clearTimeout(prevTimer);
+
+        const timer = window.setTimeout(() => {
+          copyBtn.textContent = "Copy";
+          copyBtn.classList.remove("copied");
+        }, 2000);
+        copyBtn.dataset.resetTimer = String(timer);
+      }
+    });
+  }
+</script>
+
+<style>
+  .acad-pub-inline-tags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-left: 0.2rem;
+    font-size: 0.78rem;
+  }
+
+  .acad-bibtex-pre {
+    position: static;
+  }
+
+  .acad-bibtex-copy {
+    z-index: 4;
+  }
+</style>

@@ -1,0 +1,155 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import QuartzLayout from "../../layouts/QuartzLayout.astro";
+import ArticleHeader from "../../components/content/ArticleHeader.astro";
+import NoteProperties from "../../components/content/NoteProperties.astro";
+import LocalGraph from "../../components/content/LocalGraph.astro";
+import Backlinks from "../../components/content/Backlinks.astro";
+import RecentNotes from "../../components/content/RecentNotes.astro";
+import PostList from "../../components/content/PostList.astro";
+import CodeBlockEnhancer from "../../components/content/CodeBlockEnhancer.astro";
+import type { NoteFolderGroup, NoteSummary } from "../../types/content.ts";
+import {
+  getBacklinksForSlug,
+  getNoteFolderGroups,
+  getPublishedNotes,
+  getRawNoteEntries,
+  normalizeSlug,
+} from "../../lib/markdown/index.ts";
+
+type RouteProps =
+  | {
+      routeKind: "folder";
+      folderGroup: NoteFolderGroup;
+    }
+  | {
+      routeKind: "note";
+      entry: CollectionEntry<"notes">;
+      summary: NoteSummary;
+    };
+
+export async function getStaticPaths() {
+  const [rawEntries, summaries, folderGroups] = await Promise.all([
+    getRawNoteEntries(),
+    getPublishedNotes(),
+    getNoteFolderGroups(),
+  ]);
+  const rawById = new Map(rawEntries.map((e) => [e.id, e]));
+
+  const folderPaths = folderGroups.map((folderGroup) => ({
+    params: { slug: folderGroup.folder },
+    props: {
+      routeKind: "folder" as const,
+      folderGroup,
+    },
+  }));
+
+  const notePaths = summaries
+    .map((summary) => {
+      const entry = rawById.get(summary.id);
+      if (!entry) return null;
+      return {
+        params: { slug: normalizeSlug(entry.id) },
+        props: {
+          routeKind: "note" as const,
+          entry,
+          summary,
+        },
+      };
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null);
+
+  return [...folderPaths, ...notePaths];
+}
+
+const props = Astro.props as RouteProps;
+
+let rendered: Awaited<ReturnType<typeof render>> | null = null;
+let backlinks = [] as Awaited<ReturnType<typeof getBacklinksForSlug>>;
+
+if (props.routeKind === "note") {
+  rendered = await render(props.entry);
+  backlinks = await getBacklinksForSlug(props.summary.slug);
+}
+---
+
+{props.routeKind === "folder" ? (
+  <QuartzLayout
+    title={props.folderGroup.label}
+    description={props.folderGroup.description ?? `${props.folderGroup.label} 主题笔记目录`}
+    currentPath={props.folderGroup.href}
+    slug={`notes/${props.folderGroup.folder}`}
+    pageType="note-list"
+    breadcrumbs={[
+      { label: "Home", href: "/" },
+      { label: "思考笔记", href: "/notes" },
+      { label: props.folderGroup.label },
+    ]}
+    showRightSidebar={false}
+    showReaderMode={false}
+  >
+    <div class="page-header-inline">
+      <h1 class="article-title">📁 {props.folderGroup.label}</h1>
+      <p class="content-meta">此文件夹下有 {props.folderGroup.notes.length} 条笔记。</p>
+    </div>
+
+    {props.folderGroup.description && (
+      <div class="callout" data-callout="info">
+        <div class="callout-title">
+          <div class="callout-icon" aria-hidden="true"></div>
+          <div class="callout-title-inner">目录说明</div>
+        </div>
+        <div class="callout-content">
+          <p>{props.folderGroup.description}</p>
+        </div>
+      </div>
+    )}
+
+    <PostList posts={props.folderGroup.notes} />
+  </QuartzLayout>
+) : (
+  <QuartzLayout
+    title={props.summary.title}
+    description={props.summary.description}
+    currentPath={props.summary.href}
+    slug={props.summary.slug}
+    pageType="article"
+    breadcrumbs={[
+      { label: "Home", href: "/" },
+      { label: "思考笔记", href: "/notes" },
+      { label: props.summary.folderLabel, href: `/notes/${props.summary.folder}` },
+      { label: props.summary.title },
+    ]}
+    headings={rendered?.headings ?? []}
+    showToc={props.summary.toc}
+    showRightSidebar={true}
+    showReaderMode={true}
+    ogType="article"
+    publishedTime={props.summary.pubDate.toISOString()}
+    modifiedTime={props.summary.updatedDate?.toISOString()}
+    lang={props.summary.lang === "en" ? "en" : "zh"}
+  >
+    <Fragment slot="before-article">
+      <ArticleHeader
+        title={props.summary.title}
+        pubDate={props.summary.pubDate}
+        updatedDate={props.summary.updatedDate}
+        readingLabel={props.summary.readingLabel}
+        tags={props.summary.tags}
+        draft={props.summary.draft}
+      />
+      <NoteProperties entry={props.summary} />
+    </Fragment>
+
+    <div class="markdown-preview-view markdown-rendered">
+      {rendered && <rendered.Content />}
+    </div>
+    <CodeBlockEnhancer />
+
+    <LocalGraph currentSlug={props.summary.slug} slot="right-sidebar-top" />
+    <Fragment slot="right-sidebar-bottom">
+      <Backlinks backlinks={backlinks} />
+      <RecentNotes limit={4} />
+    </Fragment>
+  </QuartzLayout>
+)}

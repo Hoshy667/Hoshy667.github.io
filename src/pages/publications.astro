@@ -1,0 +1,48 @@
+---
+import QuartzLayout from "../layouts/QuartzLayout.astro";
+import PublicationList from "../components/academic/PublicationList.astro";
+import { getPublicationsData } from "../lib/academic/loader.ts";
+
+const publicationsData = getPublicationsData();
+const totalCount = publicationsData.publications.length;
+const selectedCount = publicationsData.publications.filter(
+  (pub) => pub.selected,
+).length;
+---
+
+<QuartzLayout
+  title="论文发表"
+  description={publicationsData.intro ?? "学术论文、预印本、开源代码与对应阅读笔记归档"}
+  currentPath="/publications"
+  slug="publications"
+  pageType="academic"
+  breadcrumbs={[{ label: "Home", href: "/" }, { label: "论文发表" }]}
+  showRightSidebar={false}
+  showToc={false}
+  showReaderMode={false}
+>
+  <Fragment slot="before-article">
+    <h1 class="article-title">论文发表 / Publications</h1>
+    {
+      totalCount > 0 ? (
+        <p show-comma="true" class="content-meta">
+          <span>共 {totalCount} 篇论文</span>
+          <span>精选 {selectedCount} 篇</span>
+          <span>支持按类型、年份与主题标签筛选</span>
+        </p>
+      ) : (
+        <p class="content-meta">
+          <span>暂无公开论文条目</span>
+        </p>
+      )
+    }
+  </Fragment>
+
+  {publicationsData.intro && <p>{publicationsData.intro}</p>}
+
+  <PublicationList
+    publications={publicationsData.publications}
+    mode="full"
+    showTags={true}
+  />
+</QuartzLayout>

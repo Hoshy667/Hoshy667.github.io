@@ -1,0 +1,29 @@
+---
+import type { BreadcrumbItem } from "../../types/shell.ts";
+
+interface Props {
+  items: BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+---
+
+{items.length > 0 && (
+  <nav class="breadcrumb-container" aria-label="面包屑导航">
+    {items.map((item, idx) => {
+      const isLast = idx === items.length - 1;
+      return (
+        <div class="breadcrumb-element">
+          {item.href && !isLast ? (
+            <a href={item.href}>{item.label}</a>
+          ) : (
+            <span class="breadcrumb-current" aria-current={isLast ? "page" : undefined}>
+              {item.label}
+            </span>
+          )}
+          {!isLast && <span class="breadcrumb-sep" aria-hidden="true">❯</span>}
+        </div>
+      );
+    })}
+  </nav>
+)}

@@ -1,0 +1,165 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import QuartzLayout from "../../layouts/QuartzLayout.astro";
+import ArticleHeader from "../../components/content/ArticleHeader.astro";
+import NoteProperties from "../../components/content/NoteProperties.astro";
+import LocalGraph from "../../components/content/LocalGraph.astro";
+import Backlinks from "../../components/content/Backlinks.astro";
+import RecentNotes from "../../components/content/RecentNotes.astro";
+import CodeBlockEnhancer from "../../components/content/CodeBlockEnhancer.astro";
+import type { BlogPostSummary } from "../../types/content.ts";
+import {
+  getBacklinksForSlug,
+  getPublishedBlogPosts,
+  getRawBlogEntries,
+  normalizeSlug,
+} from "../../lib/markdown/index.ts";
+
+interface Props {
+  entry: CollectionEntry<"blog">;
+  summary: BlogPostSummary;
+  prev?: BlogPostSummary;
+  next?: BlogPostSummary;
+}
+
+export async function getStaticPaths() {
+  const [rawEntries, summaries] = await Promise.all([
+    getRawBlogEntries(),
+    getPublishedBlogPosts(),
+  ]);
+  const rawById = new Map(rawEntries.map((e) => [e.id, e]));
+
+  return summaries
+    .map((summary, idx) => {
+      const entry = rawById.get(summary.id);
+      if (!entry) return null;
+      return {
+        params: { slug: normalizeSlug(entry.id) },
+        props: {
+          entry,
+          summary,
+          prev: summaries[idx + 1],
+          next: summaries[idx - 1],
+        },
+      };
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null);
+}
+
+const { entry, summary, prev, next } = Astro.props;
+const { Content, headings } = await render(entry);
+const backlinks = await getBacklinksForSlug(summary.slug);
+---
+
+<QuartzLayout
+  title={summary.title}
+  description={summary.description}
+  currentPath={summary.href}
+  slug={summary.slug}
+  pageType="article"
+  breadcrumbs={[
+    { label: "Home", href: "/" },
+    { label: "博客", href: "/blog" },
+    { label: summary.title },
+  ]}
+  headings={headings}
+  showToc={summary.toc}
+  showRightSidebar={true}
+  showReaderMode={true}
+  ogType="article"
+  publishedTime={summary.pubDate.toISOString()}
+  modifiedTime={summary.updatedDate?.toISOString()}
+  lang={summary.lang === "en" ? "en" : "zh"}
+>
+  <Fragment slot="before-article">
+    <ArticleHeader
+      title={summary.title}
+      pubDate={summary.pubDate}
+      updatedDate={summary.updatedDate}
+      readingLabel={summary.readingLabel}
+      tags={summary.tags}
+      draft={summary.draft}
+    />
+    <NoteProperties entry={summary} />
+  </Fragment>
+
+  <div class="markdown-preview-view markdown-rendered">
+    <Content />
+  </div>
+  <CodeBlockEnhancer />
+
+  {(prev || next) && (
+    <nav class="article-pager" slot="after-article" aria-label="上下篇文章">
+      <div class="pager-item pager-prev">
+        {prev && (
+          <a href={prev.href} class="internal" data-slug={prev.slug}>
+            <span class="pager-label">← 上一篇</span>
+            <span class="pager-title">{prev.title}</span>
+          </a>
+        )}
+      </div>
+      <div class="pager-item pager-next">
+        {next && (
+          <a href={next.href} class="internal" data-slug={next.slug}>
+            <span class="pager-label">下一篇 →</span>
+            <span class="pager-title">{next.title}</span>
+          </a>
+        )}
+      </div>
+    </nav>
+  )}
+
+  <LocalGraph currentSlug={summary.slug} slot="right-sidebar-top" />
+  <Fragment slot="right-sidebar-bottom">
+    <Backlinks backlinks={backlinks} />
+    <RecentNotes limit={4} />
+  </Fragment>
+</QuartzLayout>
+
+<style>
+  .article-pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 2rem 0 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--lightgray);
+  }
+  .pager-item a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--lightgray);
+    border-radius: 5px;
+    background: transparent;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+  .pager-item a:hover {
+    border-color: var(--secondary);
+  }
+  .pager-next a {
+    text-align: right;
+  }
+  .pager-label {
+    font-size: 0.78rem;
+    font-family: var(--codeFont);
+    color: var(--gray);
+    font-weight: 400;
+  }
+  .pager-title {
+    font-size: 0.94rem;
+    color: var(--secondary);
+  }
+  .pager-item a:hover .pager-title {
+    color: var(--tertiary);
+  }
+  @media (max-width: 640px) {
+    .article-pager {
+      grid-template-columns: 1fr;
+    }
+    .pager-next a {
+      text-align: left;
+    }
+  }
+</style>

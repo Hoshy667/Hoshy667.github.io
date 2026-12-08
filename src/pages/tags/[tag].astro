@@ -1,0 +1,37 @@
+---
+import QuartzLayout from "../../layouts/QuartzLayout.astro";
+import PostList from "../../components/content/PostList.astro";
+import type { TagSummary } from "../../types/content.ts";
+import { getTagSummaries } from "../../lib/markdown/index.ts";
+
+interface Props {
+  tagSummary: TagSummary;
+}
+
+export async function getStaticPaths() {
+  const summaries = await getTagSummaries();
+  return summaries.map((tagSummary) => ({
+    params: { tag: tagSummary.slug },
+    props: { tagSummary },
+  }));
+}
+
+const { tagSummary } = Astro.props;
+---
+
+<QuartzLayout
+  title={`#${tagSummary.tag}`}
+  description={`标签 #${tagSummary.tag} 下的全部博客与思考笔记（共 ${tagSummary.count} 条）。`}
+  currentPath={`/tags/${tagSummary.slug}`}
+  slug={`tags/${tagSummary.slug}`}
+  pageType="tag"
+  showRightSidebar={false}
+  showReaderMode={false}
+>
+  <div class="page-header-inline">
+    <h1 class="article-title">{tagSummary.tag}</h1>
+    <p class="content-meta">此标签下有 {tagSummary.count} 条笔记。</p>
+  </div>
+
+  <PostList posts={tagSummary.items} />
+</QuartzLayout>

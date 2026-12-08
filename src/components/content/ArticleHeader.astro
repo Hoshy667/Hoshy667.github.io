@@ -1,0 +1,56 @@
+---
+import { formatDateZh } from "../../lib/markdown/slug.ts";
+import TagPills from "./TagPills.astro";
+
+interface Props {
+  title: string;
+  pubDate: Date;
+  updatedDate?: Date;
+  readingLabel: string;
+  tags?: string[];
+  draft?: boolean;
+  showTags?: boolean;
+}
+
+const {
+  title,
+  pubDate,
+  updatedDate,
+  readingLabel,
+  tags = [],
+  draft = false,
+  showTags = false,
+} = Astro.props;
+---
+
+<div class="article-header-block">
+  <h1 class="article-title">
+    {title}
+    {draft && <span class="draft-badge">草稿</span>}
+  </h1>
+  <p show-comma="true" class="content-meta">
+    <time datetime={pubDate.toISOString()}>{formatDateZh(pubDate)}</time>
+    {updatedDate && (
+      <time datetime={updatedDate.toISOString()}>
+        更新于 {formatDateZh(updatedDate)}
+      </time>
+    )}
+    <span>{readingLabel}</span>
+  </p>
+  {showTags && tags.length > 0 && <TagPills tags={tags} />}
+</div>
+
+<style>
+  .draft-badge {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.08rem 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    vertical-align: middle;
+    border-radius: 4px;
+    border: 1px solid var(--tertiary);
+    color: var(--tertiary);
+    background: var(--highlight);
+  }
+</style>

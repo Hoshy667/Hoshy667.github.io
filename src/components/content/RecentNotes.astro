@@ -1,0 +1,41 @@
+---
+import type { RecentNoteItem } from "../../types/content.ts";
+import { formatDateZh, getRecentWriting } from "../../lib/markdown/index.ts";
+import TagPills from "./TagPills.astro";
+
+interface Props {
+  items?: RecentNoteItem[];
+  limit?: number;
+  title?: string;
+}
+
+const { items, limit = 4, title = "最近的笔记" } = Astro.props;
+const recentItems = items ?? (await getRecentWriting(limit));
+---
+
+{recentItems.length > 0 && (
+  <div class="recent-notes">
+    <h3>{title}</h3>
+    <ul class="recent-ul">
+      {recentItems.map((item) => (
+        <li class="recent-li">
+          <div class="section">
+            <div class="desc">
+              <h3>
+                <a href={item.href} class="internal" data-slug={item.slug}>
+                  {item.title}
+                </a>
+              </h3>
+            </div>
+            <p class="meta">
+              <time datetime={item.pubDate.toISOString()}>
+                {formatDateZh(item.pubDate)}
+              </time>
+            </p>
+            {item.tags.length > 0 && <TagPills tags={item.tags} compact />}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}

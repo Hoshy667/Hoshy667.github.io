@@ -1,0 +1,221 @@
+---
+import type { ExperienceData } from "../../types/academic.ts";
+
+interface Props {
+  experience: ExperienceData;
+}
+
+const { experience } = Astro.props;
+---
+
+<div class="acad-cv-sections">
+  {
+    experience.education.length > 0 && (
+      <section aria-labelledby="education">
+        <h2 id="education">教育背景 / Education</h2>
+        <ul class="acad-cv-list">
+          {experience.education.map((edu) => (
+            <li class="acad-cv-row">
+              <div class="acad-cv-period">{edu.period}</div>
+              <div class="acad-cv-detail">
+                <div class="acad-cv-primary">
+                  <strong>{edu.degree}</strong>
+                </div>
+                <div class="acad-cv-org">
+                  {edu.institutionUrl ? (
+                    <a
+                      class="external"
+                      href={edu.institutionUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {edu.institution}
+                    </a>
+                  ) : (
+                    <span>{edu.institution}</span>
+                  )}
+                  {edu.location && <span class="acad-cv-loc"> · {edu.location}</span>}
+                </div>
+                {edu.advisor && (
+                  <div class="acad-cv-sub">
+                    导师 / Advisor:{" "}
+                    {edu.advisorUrl ? (
+                      <a
+                        class="external"
+                        href={edu.advisorUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {edu.advisor}
+                      </a>
+                    ) : (
+                      edu.advisor
+                    )}
+                  </div>
+                )}
+                {edu.highlights && edu.highlights.length > 0 && (
+                  <ul class="acad-cv-highlights">
+                    {edu.highlights.map((h) => (
+                      <li>{h}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    experience.experience.length > 0 && (
+      <section aria-labelledby="experience">
+        <h2 id="experience">研究经历 / Research Experience</h2>
+        <ul class="acad-cv-list">
+          {experience.experience.map((exp) => (
+            <li class="acad-cv-row">
+              <div class="acad-cv-period">{exp.period}</div>
+              <div class="acad-cv-detail">
+                <div class="acad-cv-primary">
+                  <strong>{exp.role}</strong>
+                  <span class="acad-cv-sep"> · </span>
+                  {exp.organizationUrl ? (
+                    <a
+                      class="external"
+                      href={exp.organizationUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {exp.organization}
+                    </a>
+                  ) : (
+                    <span>{exp.organization}</span>
+                  )}
+                </div>
+                {(exp.team || exp.advisor || exp.location) && (
+                  <div class="acad-cv-sub">
+                    {[
+                      exp.team,
+                      exp.advisor ? `Host: ${exp.advisor}` : undefined,
+                      exp.location,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </div>
+                )}
+                <p class="acad-cv-summary">{exp.summary}</p>
+                {exp.highlights && exp.highlights.length > 0 && (
+                  <ul class="acad-cv-highlights">
+                    {exp.highlights.map((h) => (
+                      <li>{h}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    experience.awards.length > 0 && (
+      <section aria-labelledby="awards">
+        <h2 id="awards">荣誉奖项 / Honors &amp; Awards</h2>
+        <ul class="acad-cv-list">
+          {experience.awards.map((award) => (
+            <li class="acad-cv-row">
+              <div class="acad-cv-period">{award.year}</div>
+              <div class="acad-cv-detail">
+                <div class="acad-cv-primary">
+                  <strong>{award.title}</strong>
+                  {award.issuer && (
+                    <span class="acad-cv-loc"> — {award.issuer}</span>
+                  )}
+                </div>
+                {award.note && <div class="acad-cv-sub">{award.note}</div>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    experience.service.length > 0 && (
+      <section aria-labelledby="service">
+        <h2 id="service">学术服务 / Academic Service</h2>
+        <ul class="acad-cv-list">
+          {experience.service.map((srv) => (
+            <li class="acad-cv-row">
+              <div class="acad-cv-period">{srv.role}</div>
+              <div class="acad-cv-detail">
+                <span>{srv.venues.join(", ")}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    experience.teaching && experience.teaching.length > 0 && (
+      <section aria-labelledby="teaching">
+        <h2 id="teaching">教学经历 / Teaching</h2>
+        <ul class="acad-cv-list">
+          {experience.teaching.map((t) => (
+            <li class="acad-cv-row">
+              <div class="acad-cv-period">{t.period}</div>
+              <div class="acad-cv-detail">
+                <div class="acad-cv-primary">
+                  <strong>{t.course}</strong>
+                </div>
+                <div class="acad-cv-sub">
+                  {[t.role, t.institution].filter(Boolean).join(" · ")}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</div>
+
+<style>
+  .acad-cv-primary strong {
+    color: var(--dark);
+  }
+
+  .acad-cv-org {
+    margin-top: 0.1rem;
+  }
+
+  .acad-cv-loc,
+  .acad-cv-sub {
+    color: var(--gray);
+    font-size: 0.9rem;
+  }
+
+  .acad-cv-sub {
+    margin-top: 0.15rem;
+  }
+
+  .acad-cv-summary {
+    margin: 0.35rem 0 0;
+  }
+
+  .acad-cv-highlights {
+    margin: 0.35rem 0 0;
+    padding-left: 1.15rem;
+    font-size: 0.93rem;
+  }
+
+  .acad-cv-highlights li {
+    margin-bottom: 0.2rem;
+  }
+</style>

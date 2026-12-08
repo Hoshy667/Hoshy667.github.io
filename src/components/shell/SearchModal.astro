@@ -1,0 +1,505 @@
+---
+---
+
+<div
+  class="search-container"
+  id="search-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-label="站内搜索"
+  data-search-modal
+>
+  <div class="search-space">
+    <div class="search-bar-wrap">
+      <input
+        type="search"
+        class="search-input"
+        data-search-input
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="搜索文章、笔记、论文或输入 #标签 ..."
+        aria-label="搜索内容"
+        aria-controls="search-results-listbox"
+      />
+      <span class="search-esc-hint" aria-hidden="true">ESC</span>
+      <div
+        class="tag-suggestions"
+        id="search-tag-suggestions"
+        data-tag-suggestions
+        role="listbox"
+        aria-label="标签建议"
+      ></div>
+    </div>
+
+    <div class="search-layout" data-search-layout data-preview>
+      <div
+        class="results-container"
+        id="search-results-listbox"
+        data-search-results
+        role="listbox"
+        aria-label="搜索结果"
+      ></div>
+      <div class="preview-container" data-search-preview aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import Fuse from "fuse.js";
+  import type { SearchRecord } from "../../types/content.ts";
+
+  let searchAbort: AbortController | null = null;
+  let cachedRecords: SearchRecord[] | null = null;
+  let cachedFuse: Fuse<SearchRecord> | null = null;
+  let cachedTags: string[] = [];
+  let cachedValidRouteTags = new Set<string>();
+
+  const TYPE_LABELS: Record<string, string> = {
+    blog: "博客",
+    note: "笔记",
+    publication: "论文",
+    page: "页面",
+  };
+
+  function escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function tagToSlug(tag: string): string {
+    return tag.trim().toLowerCase().replace(/\s+/g, "-");
+  }
+
+  /**
+   * Matches query tokens on RAW text BEFORE HTML-escaping each slice so
+   * characters like `&` (`&amp;`) are never split or corrupted by `<mark>`.
+   */
+  function highlightText(text: string, query: string): string {
+    const raw = text || "";
+    const cleanQuery = query.replace(/^#/, "").trim();
+    if (!cleanQuery) return escapeHtml(raw);
+
+    const tokens = cleanQuery
+      .split(/\s+/)
+      .filter((t) => t.length > 0)
+      .sort((a, b) => b.length - a.length)
+      .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    if (tokens.length === 0) return escapeHtml(raw);
+
+    const re = new RegExp(`(${tokens.join("|")})`, "gi");
+    let out = "";
+    let lastIndex = 0;
+    for (const match of raw.matchAll(re)) {
+      const idx = match.index ?? 0;
+      if (idx > lastIndex) {
+        out += escapeHtml(raw.slice(lastIndex, idx));
+      }
+      out += `<mark class="highlight">${escapeHtml(match[0])}</mark>`;
+      lastIndex = idx + match[0].length;
+    }
+    if (lastIndex < raw.length) {
+      out += escapeHtml(raw.slice(lastIndex));
+    }
+    return out;
+  }
+
+  async function ensureIndex(): Promise<{
+    records: SearchRecord[];
+    fuse: Fuse<SearchRecord>;
+    tags: string[];
+    validRouteTags: Set<string>;
+  }> {
+    if (cachedRecords && cachedFuse) {
+      return {
+        records: cachedRecords,
+        fuse: cachedFuse,
+        tags: cachedTags,
+        validRouteTags: cachedValidRouteTags,
+      };
+    }
+    try {
+      const res = await fetch("/search-index.json");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as SearchRecord[];
+      cachedRecords = Array.isArray(data) ? data : [];
+    } catch {
+      cachedRecords = [];
+    }
+
+    const allTagSet = new Set<string>();
+    const routeTagSet = new Set<string>();
+    for (const r of cachedRecords) {
+      for (const t of r.tags || []) {
+        const slug = tagToSlug(t);
+        if (!slug) continue;
+        allTagSet.add(slug);
+        if (r.type === "blog" || r.type === "note") {
+          routeTagSet.add(slug);
+        }
+      }
+    }
+    cachedValidRouteTags = routeTagSet;
+    cachedTags = Array.from(routeTagSet.size > 0 ? routeTagSet : allTagSet).sort((a, b) =>
+      a.localeCompare(b)
+    );
+
+    cachedFuse = new Fuse(cachedRecords, {
+      keys: [
+        { name: "title", weight: 3 },
+        { name: "tags", weight: 2.2 },
+        { name: "description", weight: 1.6 },
+        { name: "venue", weight: 1.4 },
+        { name: "content", weight: 1 },
+      ],
+      ignoreLocation: true,
+      threshold: 0.32,
+      minMatchCharLength: 1,
+    });
+
+    return {
+      records: cachedRecords,
+      fuse: cachedFuse,
+      tags: cachedTags,
+      validRouteTags: cachedValidRouteTags,
+    };
+  }
+
+  function initSearchModal() {
+    searchAbort?.abort();
+    searchAbort = new AbortController();
+    const { signal } = searchAbort;
+
+    const modal = document.querySelector<HTMLElement>("[data-search-modal]");
+    const input = modal?.querySelector<HTMLInputElement>("[data-search-input]");
+    const layout = modal?.querySelector<HTMLElement>("[data-search-layout]");
+    const resultsEl = modal?.querySelector<HTMLElement>("[data-search-results]");
+    const previewEl = modal?.querySelector<HTMLElement>("[data-search-preview]");
+    const tagBox = modal?.querySelector<HTMLElement>("[data-tag-suggestions]");
+    if (!modal || !input || !layout || !resultsEl || !previewEl || !tagBox) return;
+
+    let currentResults: SearchRecord[] = [];
+    let focusedIndex = -1;
+    let tagSuggestionIndex = -1;
+    let currentQuery = "";
+    let lastFocusedEl: HTMLElement | null = null;
+
+    const renderPreview = (
+      item: SearchRecord | undefined,
+      query: string,
+      validRouteTags: Set<string>
+    ) => {
+      if (!item) {
+        previewEl.innerHTML = `<div class="preview-inner"><p class="preview-excerpt">输入关键词或 <code>#标签</code> 开始检索站内博客、思考笔记与学术论文。</p></div>`;
+        return;
+      }
+      const metaParts: string[] = [];
+      if (TYPE_LABELS[item.type]) metaParts.push(TYPE_LABELS[item.type]);
+      if (item.venue) metaParts.push(escapeHtml(item.venue));
+      if (item.folder) metaParts.push(escapeHtml(item.folder));
+      if (item.date) metaParts.push(escapeHtml(item.date));
+
+      const tagsHtml =
+        item.tags && item.tags.length > 0
+          ? `<ul class="tags" style="margin-bottom:0.85rem;">${item.tags
+              .map((t) => {
+                const slug = tagToSlug(t);
+                if (slug && validRouteTags.has(slug)) {
+                  return `<li><a class="internal tag-link" href="/tags/${encodeURIComponent(slug)}">${escapeHtml(slug)}</a></li>`;
+                }
+                return `<li><span class="tag-pill">#${escapeHtml(t)}</span></li>`;
+              })
+              .join("")}</ul>`
+          : "";
+
+      const bodyText = item.excerpt || item.description || item.content.slice(0, 480);
+
+      previewEl.innerHTML = `
+        <div class="preview-inner">
+          <h2>${highlightText(item.title, query)}</h2>
+          ${metaParts.length ? `<div class="preview-meta">${metaParts.join(" · ")}</div>` : ""}
+          ${tagsHtml}
+          <div class="preview-excerpt">${highlightText(bodyText, query)}</div>
+          <a class="preview-open-link" href="${escapeHtml(item.href)}">打开完整页面 →</a>
+        </div>
+      `;
+    };
+
+    const setFocus = (idx: number, validRouteTags: Set<string>) => {
+      if (currentResults.length === 0) {
+        focusedIndex = -1;
+        input.removeAttribute("aria-activedescendant");
+        renderPreview(undefined, currentQuery, validRouteTags);
+        return;
+      }
+      focusedIndex = (idx + currentResults.length) % currentResults.length;
+      const cards = resultsEl.querySelectorAll<HTMLAnchorElement>(".result-card[data-idx]");
+      cards.forEach((c, i) => {
+        const isSelected = i === focusedIndex;
+        c.classList.toggle("focus", isSelected);
+        c.setAttribute("aria-selected", isSelected ? "true" : "false");
+        if (isSelected) {
+          input.setAttribute("aria-activedescendant", c.id);
+          c.scrollIntoView({ block: "nearest" });
+        }
+      });
+      renderPreview(currentResults[focusedIndex], currentQuery, validRouteTags);
+    };
+
+    const setTagSuggestionFocus = (idx: number) => {
+      const items = tagBox.querySelectorAll<HTMLButtonElement>(".tag-suggestion-item");
+      if (items.length === 0) {
+        tagSuggestionIndex = -1;
+        return;
+      }
+      tagSuggestionIndex = (idx + items.length) % items.length;
+      items.forEach((el, i) => {
+        const active = i === tagSuggestionIndex;
+        el.classList.toggle("active", active);
+        el.setAttribute("aria-selected", active ? "true" : "false");
+        if (active) el.scrollIntoView({ block: "nearest" });
+      });
+    };
+
+    const renderResults = (
+      items: SearchRecord[],
+      query: string,
+      validRouteTags: Set<string>
+    ) => {
+      currentResults = items;
+      currentQuery = query;
+      layout.classList.add("display-results");
+
+      if (items.length === 0) {
+        resultsEl.innerHTML = `<div class="result-card no-match">未找到与 “${escapeHtml(query)}” 匹配的内容</div>`;
+        input.removeAttribute("aria-activedescendant");
+        renderPreview(undefined, query, validRouteTags);
+        focusedIndex = -1;
+        return;
+      }
+
+      resultsEl.innerHTML = items
+        .map((item, idx) => {
+          const typeLabel = TYPE_LABELS[item.type] || item.type;
+          const tagHtml =
+            item.tags && item.tags.length > 0
+              ? `<ul class="tags">${item.tags
+                  .slice(0, 5)
+                  .map((t) => `<li>#${escapeHtml(t)}</li>`)
+                  .join("")}</ul>`
+              : "";
+          const descHtml = item.description
+            ? `<p class="card-description">${highlightText(item.description, query)}</p>`
+            : "";
+          return `
+            <a
+              id="search-result-${idx}"
+              class="result-card"
+              role="option"
+              aria-selected="false"
+              href="${escapeHtml(item.href)}"
+              data-idx="${idx}"
+            >
+              <div class="result-card-top">
+                <span class="result-card-type">${escapeHtml(typeLabel)}${item.date ? ` · ${escapeHtml(item.date)}` : ""}</span>
+              </div>
+              <h3>${highlightText(item.title, query)}</h3>
+              ${descHtml}
+              ${tagHtml}
+            </a>
+          `;
+        })
+        .join("");
+
+      resultsEl.querySelectorAll<HTMLAnchorElement>(".result-card[data-idx]").forEach((card) => {
+        card.addEventListener("mouseenter", () => {
+          const i = Number(card.dataset.idx);
+          if (!Number.isNaN(i)) setFocus(i, validRouteTags);
+        });
+        card.addEventListener("click", () => {
+          closeModal(false);
+        });
+      });
+
+      setFocus(0, validRouteTags);
+    };
+
+    const runSearch = async (raw: string) => {
+      const { records, fuse, tags, validRouteTags } = await ensureIndex();
+      const q = raw.trim();
+
+      if (q.startsWith("#")) {
+        const tagPart = tagToSlug(q.slice(1));
+        const matchingTags = tags.filter((t) => t.includes(tagPart)).slice(0, 8);
+        tagSuggestionIndex = -1;
+        if (matchingTags.length > 0) {
+          tagBox.innerHTML = matchingTags
+            .map(
+              (t) =>
+                `<button type="button" role="option" aria-selected="false" class="tag-suggestion-item" data-tag-pick="${escapeHtml(t)}">#${escapeHtml(t)}</button>`
+            )
+            .join("");
+          tagBox.classList.add("active");
+          tagBox.querySelectorAll<HTMLButtonElement>("[data-tag-pick]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              input.value = `#${btn.dataset.tagPick || ""}`;
+              tagBox.classList.remove("active");
+              tagSuggestionIndex = -1;
+              void runSearch(input.value);
+              input.focus();
+            });
+          });
+        } else {
+          tagBox.classList.remove("active");
+        }
+
+        const filtered = tagPart
+          ? records.filter((r) =>
+              (r.tags || []).some((t) => tagToSlug(t).includes(tagPart))
+            )
+          : records;
+        renderResults(filtered.slice(0, 20), q, validRouteTags);
+        return;
+      }
+
+      tagBox.classList.remove("active");
+      tagSuggestionIndex = -1;
+
+      if (!q) {
+        renderResults(records.slice(0, 12), "", validRouteTags);
+        return;
+      }
+
+      const fuseHits = fuse.search(q, { limit: 24 }).map((m) => m.item);
+      const qLower = q.toLowerCase();
+      const seen = new Set(fuseHits.map((r) => r.id));
+      for (const rec of records) {
+        if (seen.has(rec.id)) continue;
+        const hay = `${rec.title} ${rec.description} ${(rec.tags || []).join(" ")} ${rec.venue || ""} ${rec.content}`.toLowerCase();
+        if (hay.includes(qLower)) {
+          fuseHits.push(rec);
+          seen.add(rec.id);
+        }
+      }
+      renderResults(fuseHits.slice(0, 24), q, validRouteTags);
+    };
+
+    const openModal = () => {
+      if (!modal.classList.contains("active")) {
+        lastFocusedEl =
+          document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      }
+      modal.classList.add("active");
+      document.querySelectorAll<HTMLButtonElement>("[data-search-trigger]").forEach((b) => {
+        b.setAttribute("aria-expanded", "true");
+      });
+      input.focus();
+      input.select();
+      void runSearch(input.value);
+    };
+
+    const closeModal = (restoreFocus = true) => {
+      const wasActive = modal.classList.contains("active");
+      modal.classList.remove("active");
+      tagBox.classList.remove("active");
+      tagSuggestionIndex = -1;
+      document.querySelectorAll<HTMLButtonElement>("[data-search-trigger]").forEach((b) => {
+        b.setAttribute("aria-expanded", "false");
+      });
+      if (wasActive && restoreFocus && lastFocusedEl && lastFocusedEl.isConnected) {
+        lastFocusedEl.focus();
+      }
+      lastFocusedEl = null;
+    };
+
+    document.querySelectorAll<HTMLButtonElement>("[data-search-trigger]").forEach((btn) => {
+      btn.addEventListener("click", openModal, { signal });
+    });
+
+    modal.addEventListener(
+      "click",
+      (ev) => {
+        if (ev.target === modal) closeModal(true);
+      },
+      { signal }
+    );
+
+    input.addEventListener(
+      "input",
+      () => {
+        void runSearch(input.value);
+      },
+      { signal }
+    );
+
+    input.addEventListener(
+      "keydown",
+      (ev) => {
+        if (tagBox.classList.contains("active")) {
+          const suggestions = tagBox.querySelectorAll<HTMLButtonElement>(".tag-suggestion-item");
+          if (ev.key === "ArrowDown" && suggestions.length > 0) {
+            ev.preventDefault();
+            setTagSuggestionFocus(tagSuggestionIndex + 1);
+            return;
+          }
+          if (ev.key === "ArrowUp" && suggestions.length > 0) {
+            ev.preventDefault();
+            setTagSuggestionFocus(tagSuggestionIndex <= 0 ? suggestions.length - 1 : tagSuggestionIndex - 1);
+            return;
+          }
+          if (ev.key === "Enter" && tagSuggestionIndex >= 0 && suggestions[tagSuggestionIndex]) {
+            ev.preventDefault();
+            suggestions[tagSuggestionIndex].click();
+            return;
+          }
+        }
+
+        if (ev.key === "ArrowDown") {
+          ev.preventDefault();
+          setFocus(focusedIndex + 1, cachedValidRouteTags);
+        } else if (ev.key === "ArrowUp") {
+          ev.preventDefault();
+          setFocus(focusedIndex - 1, cachedValidRouteTags);
+        } else if (ev.key === "Enter" && focusedIndex >= 0 && currentResults[focusedIndex]) {
+          ev.preventDefault();
+          const activeCard = resultsEl.querySelector<HTMLAnchorElement>(
+            `.result-card[data-idx="${focusedIndex}"]`
+          );
+          closeModal(false);
+          if (activeCard) {
+            activeCard.click();
+          } else {
+            window.location.href = currentResults[focusedIndex].href;
+          }
+        }
+      },
+      { signal }
+    );
+
+    document.addEventListener(
+      "keydown",
+      (ev) => {
+        if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "k") {
+          ev.preventDefault();
+          if (modal.classList.contains("active")) closeModal(true);
+          else openModal();
+        } else if (ev.key === "Escape" && modal.classList.contains("active")) {
+          ev.preventDefault();
+          closeModal(true);
+        }
+      },
+      { signal }
+    );
+
+    document.addEventListener(
+      "astro:before-preparation",
+      () => closeModal(false),
+      { signal }
+    );
+  }
+
+  document.addEventListener("astro:page-load", initSearchModal);
+</script>

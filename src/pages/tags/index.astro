@@ -1,0 +1,91 @@
+---
+import QuartzLayout from "../../layouts/QuartzLayout.astro";
+import { getTagSummaries } from "../../lib/markdown/index.ts";
+
+const tags = await getTagSummaries();
+---
+
+<QuartzLayout
+  title="标签索引"
+  description="按主题标签浏览全部博客文章与思考笔记。"
+  currentPath="/tags"
+  slug="tags"
+  pageType="tag"
+  breadcrumbs={[{ label: "Home", href: "/" }, { label: "标签" }]}
+  showRightSidebar={false}
+  showReaderMode={false}
+>
+  <div class="page-header-inline">
+    <h1 class="article-title">标签索引</h1>
+    <p class="content-meta">共有 {tags.length} 个主题标签。</p>
+  </div>
+
+  <ul class="tag-cloud">
+    {tags.map((item) => (
+      <li>
+        <a
+          href={`/tags/${item.slug}`}
+          class="internal tag-link tag-cloud-item"
+        >
+          {item.tag}
+          <span class="tag-count">{item.count}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <hr />
+
+  <ul class="section-ul">
+    {tags.map((item) => (
+      <li class="section-li">
+        <div class="section">
+          <p class="meta">{item.count} 条</p>
+          <div class="desc">
+            <h3>
+              <a href={`/tags/${item.slug}`} class="internal tag-link">
+                {item.tag}
+              </a>
+            </h3>
+            <p class="tag-preview">
+              {item.items
+                .slice(0, 3)
+                .map((entry) => entry.title)
+                .join(" · ")}
+            </p>
+          </div>
+        </div>
+      </li>
+    ))}
+  </ul>
+</QuartzLayout>
+
+<style>
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.25rem 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tag-cloud-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.9rem;
+  }
+  .tag-count {
+    font-size: 0.76rem;
+    font-family: var(--codeFont);
+    color: var(--gray);
+    font-weight: 400;
+  }
+  .tag-preview {
+    margin: 0.2rem 0 0;
+    font-size: 0.88rem;
+    color: var(--darkgray);
+    opacity: 0.8;
+  }
+</style>

@@ -1,0 +1,41 @@
+# ==============================================================================
+# 站点导航与基础配置 / Site Navigation & Metadata
+# ==============================================================================
+
+siteTitle: "Hoshy Peng"
+siteSubtitle: "彭浩祥 · Personal Notes & Academic Homepage"
+titleSuffix: "Hoshy Peng"
+baseUrl: "https://hoshy667.github.io"
+locale: "zh"
+defaultTheme: "dark"
+
+quickLinks:
+  - label: "主页"
+    href: "/"
+    icon: "🏠"
+  - label: "论文发表"
+    href: "/publications"
+    icon: "📚"
+    matchPrefix: "/publications"
+  - label: "简历 / CV"
+    href: "/cv"
+    icon: "📄"
+    matchPrefix: "/cv"
+
+footerCredit: "彭浩祥 (Hoshy Peng) · Built with Astro & LXGW WenKai"
+
+footerLinks:
+  - label: "RSS"
+    url: "/rss.xml"
+    external: false
+  - label: "标签索引"
+    url: "/tags"
+    external: false
+  - label: "GitHub"
+    url: "https://github.com/Hoshy667"
+    external: true
+  - label: "Homepage"
+    url: "https://hoshy667.github.io"
+    external: true
+
+friendLinks: []

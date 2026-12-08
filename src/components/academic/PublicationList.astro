@@ -1,0 +1,374 @@
+---
+import type { Publication, VenueType } from "../../types/academic.ts";
+import {
+  getPublicationTopics,
+  getPublicationVenueTypes,
+  getPublicationYears,
+} from "../../lib/academic/loader.ts";
+import PublicationCard from "./PublicationCard.astro";
+
+interface Props {
+  publications: Publication[];
+  mode?: "selected" | "full";
+  showTags?: boolean;
+}
+
+const { publications, mode = "full", showTags = mode === "full" } = Astro.props;
+
+const displayed =
+  mode === "selected"
+    ? publications.filter((p) => p.selected)
+    : publications;
+
+const selectedCount = publications.filter((p) => p.selected).length;
+const years = mode === "full" ? getPublicationYears(publications) : [];
+const venueTypes = mode === "full" ? getPublicationVenueTypes(publications) : [];
+const topics = mode === "full" ? getPublicationTopics(publications) : [];
+
+const venueTypeLabels: Record<VenueType, string> = {
+  conference: "会议 / Conference",
+  journal: "期刊 / Journal",
+  preprint: "预印本 / Preprint",
+  workshop: "研讨会 / Workshop",
+  thesis: "学位论文 / Thesis",
+};
+const hasPublications = publications.length > 0;
+---
+
+{
+  !hasPublications ? (
+    <p class="acad-pub-empty">
+      当前暂未填入公开论文条目，后续发表或公开后将在此更新。
+    </p>
+  ) : (
+    <div
+      class="acad-pub-section"
+      data-pub-filter-root={mode === "full" ? "true" : undefined}
+    >
+  {
+    mode === "full" && (
+      <div class="acad-pub-controls" aria-label="论文筛选">
+        <div class="acad-pub-filters bases-view-tabs" role="group" aria-label="按类型筛选">
+          <button
+            type="button"
+            class="acad-filter-pill is-active"
+            aria-pressed="true"
+            data-filter-group="scope"
+            data-filter-value="all"
+          >
+            全部 ({publications.length})
+          </button>
+          <button
+            type="button"
+            class="acad-filter-pill"
+            aria-pressed="false"
+            data-filter-group="scope"
+            data-filter-value="selected"
+          >
+            精选 ({selectedCount})
+          </button>
+          {venueTypes.map((vt) => (
+            <button
+              type="button"
+              class="acad-filter-pill"
+              aria-pressed="false"
+              data-filter-group="scope"
+              data-filter-value={`venue:${vt}`}
+            >
+              {venueTypeLabels[vt]}
+            </button>
+          ))}
+        </div>
+
+        <div class="acad-pub-filter-subrows">
+          {years.length > 1 && (
+            <div class="acad-pub-filters" role="group" aria-label="按年份筛选">
+              <span class="acad-filter-label">年份</span>
+              <button
+                type="button"
+                class="acad-filter-pill is-active"
+                aria-pressed="true"
+                data-filter-group="year"
+                data-filter-value="all"
+              >
+                全部
+              </button>
+              {years.map((year) => (
+                <button
+                  type="button"
+                  class="acad-filter-pill"
+                  aria-pressed="false"
+                  data-filter-group="year"
+                  data-filter-value={String(year)}
+                >
+                  {year}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {topics.length > 0 && (
+            <div class="acad-pub-filters" role="group" aria-label="按主题标签筛选">
+              <span class="acad-filter-label">主题</span>
+              <button
+                type="button"
+                class="acad-filter-pill is-active"
+                aria-pressed="true"
+                data-filter-group="topic"
+                data-filter-value="all"
+              >
+                全部
+              </button>
+              {topics.map((topic) => (
+                <button
+                  type="button"
+                  class="acad-filter-pill"
+                  aria-pressed="false"
+                  data-filter-group="topic"
+                  data-filter-value={topic}
+                >
+                  #{topic}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <p class="acad-pub-count" aria-live="polite">
+          <span>
+            当前显示 <strong data-pub-count>{publications.length}</strong> /{" "}
+            {publications.length} 篇论文
+          </span>
+          <button
+            type="button"
+            class="acad-filter-reset"
+            data-pub-reset
+            hidden
+          >
+            重置筛选
+          </button>
+        </p>
+      </div>
+    )
+  }
+
+  <div class="acad-pub-list" data-pub-list>
+    {
+      displayed.map((pub) => (
+        <PublicationCard publication={pub} showTags={showTags} />
+      ))
+    }
+  </div>
+
+  {
+    mode === "full" && (
+      <p class="acad-pub-empty" data-pub-empty hidden>
+        没有符合当前筛选条件的论文，点击「重置筛选」查看全部记录。
+      </p>
+    )
+  }
+
+  {
+    mode === "selected" && publications.length > displayed.length && (
+      <p class="acad-pub-more">
+        <a class="internal" href="/publications">
+          查看全部 {publications.length} 篇论文、筛选与 BibTeX →
+        </a>
+      </p>
+    )
+  }
+    </div>
+  )
+}
+
+<script>
+  const FILTER_BOUND_FLAG = "__acadPubFilterLifecycleBound";
+
+  function bindPublicationFilterRoot(root: HTMLElement): void {
+    if (root.dataset.filterInitialized === "true") return;
+    root.dataset.filterInitialized = "true";
+
+    const rows = Array.from(root.querySelectorAll<HTMLElement>(".acad-pub-row"));
+    const pills = Array.from(
+      root.querySelectorAll<HTMLButtonElement>(".acad-filter-pill[data-filter-group]"),
+    );
+    const countEl = root.querySelector<HTMLElement>("[data-pub-count]");
+    const emptyEl = root.querySelector<HTMLElement>("[data-pub-empty]");
+    const resetBtn = root.querySelector<HTMLButtonElement>("[data-pub-reset]");
+
+    const state = {
+      scope: "all",
+      year: "all",
+      topic: "all",
+    };
+
+    function syncPills(): void {
+      pills.forEach((pill) => {
+        const group = pill.dataset.filterGroup as keyof typeof state | undefined;
+        const val = pill.dataset.filterValue;
+        if (!group || !val) return;
+        const active = state[group] === val;
+        pill.classList.toggle("is-active", active);
+        pill.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    }
+
+    function applyFilter(): void {
+      let visible = 0;
+
+      rows.forEach((row) => {
+        const isSelected = row.dataset.selected === "true";
+        const rowVenueType = row.dataset.venueType ?? "";
+        const rowYear = row.dataset.year ?? "";
+        const rowTags = (row.dataset.tags ?? "")
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean);
+
+        let matchScope = true;
+        if (state.scope === "selected") {
+          matchScope = isSelected;
+        } else if (state.scope.startsWith("venue:")) {
+          matchScope = rowVenueType === state.scope.slice("venue:".length);
+        }
+
+        const matchYear = state.year === "all" || rowYear === state.year;
+        const matchTopic = state.topic === "all" || rowTags.includes(state.topic);
+
+        const show = matchScope && matchYear && matchTopic;
+        if (show) {
+          row.removeAttribute("hidden");
+          visible += 1;
+        } else {
+          row.setAttribute("hidden", "");
+        }
+      });
+
+      if (countEl) countEl.textContent = String(visible);
+      if (emptyEl) {
+        if (visible === 0) emptyEl.removeAttribute("hidden");
+        else emptyEl.setAttribute("hidden", "");
+      }
+
+      const isFiltered =
+        state.scope !== "all" || state.year !== "all" || state.topic !== "all";
+      if (resetBtn) {
+        if (isFiltered) resetBtn.removeAttribute("hidden");
+        else resetBtn.setAttribute("hidden", "");
+      }
+    }
+
+    pills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        const group = pill.dataset.filterGroup as keyof typeof state | undefined;
+        const val = pill.dataset.filterValue;
+        if (!group || !val) return;
+        state[group] = val;
+        syncPills();
+        applyFilter();
+      });
+    });
+
+    resetBtn?.addEventListener("click", () => {
+      state.scope = "all";
+      state.year = "all";
+      state.topic = "all";
+      syncPills();
+      applyFilter();
+    });
+
+    // Optional URL query pre-selection (?year=2025&topic=rl&scope=selected)
+    const params = new URLSearchParams(window.location.search);
+    const qScope = params.get("scope");
+    const qYear = params.get("year");
+    const qTopic = params.get("topic");
+    if (qScope) state.scope = qScope;
+    if (qYear) state.year = qYear;
+    if (qTopic) state.topic = qTopic;
+
+    syncPills();
+    applyFilter();
+  }
+
+  function initAllPublicationFilters(): void {
+    document
+      .querySelectorAll<HTMLElement>('[data-pub-filter-root="true"]')
+      .forEach(bindPublicationFilterRoot);
+  }
+
+  if (!(window as unknown as Record<string, boolean>)[FILTER_BOUND_FLAG]) {
+    (window as unknown as Record<string, boolean>)[FILTER_BOUND_FLAG] = true;
+    document.addEventListener("astro:page-load", initAllPublicationFilters);
+  }
+
+  initAllPublicationFilters();
+</script>
+
+<style>
+  .acad-pub-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .acad-pub-controls .acad-pub-filters {
+    margin: 0.25rem 0;
+  }
+
+  .acad-pub-filter-subrows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .acad-filter-label {
+    font-size: 0.8rem;
+    color: var(--gray);
+    margin-right: 0.15rem;
+    align-self: center;
+  }
+
+  .acad-pub-count {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    margin-top: 0.4rem;
+  }
+
+  .acad-pub-count strong {
+    color: var(--dark);
+  }
+
+  .acad-filter-reset {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--secondary);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .acad-filter-reset:hover {
+    color: var(--tertiary);
+  }
+
+  .acad-filter-reset[hidden],
+  .acad-pub-empty[hidden] {
+    display: none !important;
+  }
+
+  .acad-pub-empty {
+    margin: 1.5rem 0;
+    color: var(--gray);
+    font-size: 0.94rem;
+  }
+
+  .acad-pub-more {
+    margin: 0.9rem 0 0;
+    font-size: 0.95rem;
+  }
+</style>

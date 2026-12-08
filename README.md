@@ -1,20 +1,39 @@
-# Hoshy Peng
+# Hoshy Peng · Personal Blog & Academic Homepage
 
-Personal homepage: https://hoshy667.github.io
+Personal academic homepage, blog, and thinking notes built with **Astro 6** and self-hosted **LXGW WenKai** + **KaTeX**, modeled after the serene Quartz v5 aesthetic of [kinnari-notes.vercel.app](https://kinnari-notes.vercel.app/).
 
-Uses [Hydejack 9.2.1](https://github.com/hydecorp/hydejack/tree/v9.2.1) with its original cover background and typography. The homepage displays only the GitHub avatar and display name from [Hoshy667](https://github.com/Hoshy667), retrieved on 2026-10-25.
+Live URL (GitHub Pages): **https://hoshy667.github.io/**
 
-The avatar is saved locally as `avatar.jpg`. Personal content is configured in `_config.yml`; the cover adjustments are in `index.html`. No biography, projects, contact details, or sample posts are included.
+## Local Development
 
-## GitHub Pages
+```bash
+# Development server (http://127.0.0.1:4321)
+./scripts/npm.sh run dev
 
-Publish the `main` branch from `/ (root)` using the GitHub Pages branch build. The `jekyll-remote-theme` plugin downloads the pinned original theme and its assets during the build.
+# Type & Astro check
+./scripts/npm.sh run check
 
-For a local preview with a supported Ruby and Bundler installation:
+# Production build -> dist/
+./scripts/npm.sh run build
 
-```sh
-bundle install
-bundle exec jekyll serve
+# Preview production build
+./scripts/npm.sh run preview
 ```
 
-Hydejack is licensed under GPL-3.0. Its license and third-party notices are preserved in `LICENSE.md` and `NOTICE.md`.
+*(On standard directories without `:` in the path, `npm install` / `npm run dev` / `npm run build` also work directly.)*
+
+## Editing Content
+
+- **Profile & Academic Info**: `src/data/*.yaml` (`profile.yaml`, `navigation.yaml`, `research.yaml`, `experience.yaml`, `publications.yaml`, `news.yaml`)
+- **Blog Posts**: `src/content/blog/*.md`
+- **Thinking & Study Notes**: `src/content/notes/<folder>/*.md`
+
+## Deployment
+
+### GitHub Pages (Recommended — `https://hoshy667.github.io/`)
+1. Push `main` to `https://github.com/Hoshy667/Hoshy667.github.io`.
+2. In GitHub repo **Settings → Pages → Build and deployment → Source**, choose **GitHub Actions**.
+3. Every push to `main` automatically runs `.github/workflows/deploy.yml` and publishes `dist/`.
+
+### Vercel (`https://<project>.vercel.app/`)
+Import the GitHub repository in [Vercel](https://vercel.com/new) — Astro is auto-detected (`npm run build`, output `dist`), and optionally set `SITE_URL` to your Vercel or custom domain.

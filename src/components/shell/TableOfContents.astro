@@ -1,0 +1,158 @@
+---
+import type { TocHeading } from "../../types/shell.ts";
+
+interface Props {
+  headings: TocHeading[];
+  title?: string;
+}
+
+const { headings, title = "目录" } = Astro.props;
+const filtered = headings.filter((h) => h.depth >= 1 && h.depth <= 4);
+const minDepth = filtered.length > 0 ? Math.min(...filtered.map((h) => h.depth)) : 2;
+---
+
+{filtered.length > 0 && (
+  <div class="toc" data-toc>
+    <button
+      type="button"
+      class="toc-header"
+      data-toc-toggle
+      aria-controls="toc-list"
+      aria-expanded="true"
+    >
+      <h3>{title}</h3>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="fold"
+        aria-hidden="true"
+      >
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    </button>
+    <ul id="toc-list" class="toc-content overflow" data-toc-list>
+      {filtered.map((h) => {
+        const level = Math.min(Math.max(h.depth - minDepth, 0), 4);
+        return (
+          <li class={`depth-${level}`}>
+            <a href={`#${h.slug}`} data-for={h.slug}>
+              {h.text}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+)}
+
+<script>
+  let tocAbort: AbortController | null = null;
+  let tocObserver: IntersectionObserver | null = null;
+
+  function initToc() {
+    tocAbort?.abort();
+    tocAbort = new AbortController();
+    const { signal } = tocAbort;
+
+    tocObserver?.disconnect();
+    tocObserver = null;
+
+    const toc = document.querySelector<HTMLElement>("[data-toc]");
+    const toggleBtn = toc?.querySelector<HTMLButtonElement>("[data-toc-toggle]");
+    const list = toc?.querySelector<HTMLUListElement>("[data-toc-list]");
+    if (!toc || !toggleBtn || !list) return;
+
+    const updateGradient = () => {
+      const scrollable = list.scrollHeight > list.clientHeight + 8;
+      const atBottom = list.scrollTop + list.clientHeight >= list.scrollHeight - 8;
+      list.classList.toggle("gradient-active", scrollable && !atBottom);
+    };
+
+    toggleBtn.addEventListener(
+      "click",
+      () => {
+        const collapsed = toc.classList.toggle("collapsed");
+        toggleBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+        if (!collapsed) updateGradient();
+      },
+      { signal }
+    );
+
+    list.addEventListener("scroll", updateGradient, { passive: true, signal });
+    updateGradient();
+
+    const tocLinks = Array.from(list.querySelectorAll<HTMLAnchorElement>("a[data-for]"));
+    if (tocLinks.length === 0) return;
+
+    const linkById = new Map<string, HTMLAnchorElement>();
+    const headingEls: HTMLElement[] = [];
+
+    for (const link of tocLinks) {
+      const id = link.dataset.for;
+      if (!id) continue;
+      linkById.set(id, link);
+      const target = document.getElementById(id);
+      if (target) headingEls.push(target);
+    }
+
+    if (headingEls.length === 0) return;
+
+    const visibleIds = new Set<string>();
+    const setActive = (id: string) => {
+      for (const link of tocLinks) {
+        link.classList.toggle("in-view", link.dataset.for === id);
+      }
+    };
+
+    // Highlight first heading initially
+    setActive(headingEls[0].id);
+
+    tocObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            visibleIds.add(entry.target.id);
+          } else {
+            visibleIds.delete(entry.target.id);
+          }
+        }
+        if (visibleIds.size > 0) {
+          for (const el of headingEls) {
+            if (visibleIds.has(el.id)) {
+              setActive(el.id);
+              break;
+            }
+          }
+        } else {
+          // Fallback: pick the last heading scrolled past the top
+          let current = headingEls[0].id;
+          for (const el of headingEls) {
+            if (el.getBoundingClientRect().top <= 120) {
+              current = el.id;
+            } else {
+              break;
+            }
+          }
+          setActive(current);
+        }
+      },
+      {
+        rootMargin: "-80px 0px -65% 0px",
+        threshold: [0, 1],
+      }
+    );
+
+    for (const el of headingEls) {
+      tocObserver.observe(el);
+    }
+  }
+
+  document.addEventListener("astro:page-load", initToc);
+</script>

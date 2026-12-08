@@ -1,0 +1,39 @@
+---
+import QuartzLayout from "../../layouts/QuartzLayout.astro";
+import PostList from "../../components/content/PostList.astro";
+import { getPublishedBlogPosts } from "../../lib/markdown/index.ts";
+
+const posts = await getPublishedBlogPosts();
+---
+
+<QuartzLayout
+  title="博客"
+  description="长文技术博客、研究总结与工程实践记录。"
+  currentPath="/blog"
+  slug="blog"
+  pageType="blog-list"
+  breadcrumbs={[{ label: "Home", href: "/" }, { label: "博客" }]}
+  showRightSidebar={false}
+  showReaderMode={false}
+>
+  <div class="page-header-inline">
+    <h1 class="article-title">博客</h1>
+    <p class="content-meta">此栏目下有 {posts.length} 篇文章。</p>
+  </div>
+
+  <div class="callout" data-callout="info">
+    <div class="callout-title">
+      <div class="callout-icon" aria-hidden="true"></div>
+      <div class="callout-title-inner">关于博客与思考笔记</div>
+    </div>
+    <div class="callout-content">
+      <p>
+        这里收录相对完整的长文与阶段性总结；更原子化、持续迭代的公式推导与阅读摘录请前往
+        <a class="internal" href="/notes">思考笔记</a>。可通过
+        <a class="internal" href="/rss.xml">RSS</a> 订阅全部更新。
+      </p>
+    </div>
+  </div>
+
+  <PostList posts={posts} enableFilters />
+</QuartzLayout>

@@ -1,0 +1,57 @@
+---
+import type { ResearchData } from "../../types/academic.ts";
+import { toTagSlug } from "../../lib/academic/loader.ts";
+
+interface Props {
+  research: ResearchData;
+}
+
+const { research } = Astro.props;
+---
+
+<div class="acad-research">
+  {research.intro && <p class="acad-section-intro">{research.intro}</p>}
+
+  <ul class="acad-research-list">
+    {
+      research.interests.map((item) => (
+        <li class="acad-research-item" id={`research-${item.id}`}>
+          <div class="acad-research-title">{item.title}</div>
+          <p class="acad-research-summary">{item.summary}</p>
+          <div class="acad-research-tags">
+            {item.relatedTag && (
+              <a
+                class="internal tag-link"
+                href={`/tags/${encodeURIComponent(toTagSlug(item.relatedTag))}`}
+              >
+                {item.relatedTag}
+              </a>
+            )}
+            {item.relatedFolder && (
+              <a class="internal acad-folder-link" href={item.relatedFolder}>
+                相关笔记 →
+              </a>
+            )}
+            {item.keywords.length > 0 && (
+              <span class="acad-research-keywords">
+                {item.keywords.join(" · ")}
+              </span>
+            )}
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .acad-section-intro {
+    margin-top: 0;
+  }
+
+  .acad-research-keywords {
+    color: var(--gray);
+    font-size: 0.82rem;
+    font-family: var(--codeFont);
+  }
+</style>

@@ -1,0 +1,107 @@
+---
+import type { NoteFolderGroup } from "../../types/content.ts";
+import { formatDateZh, MATURITY_LABELS } from "../../lib/markdown/slug.ts";
+import TagPills from "./TagPills.astro";
+
+interface Props {
+  groups: NoteFolderGroup[];
+}
+
+const { groups = [] } = Astro.props;
+---
+
+<div class="note-folder-list">
+  {groups.map((group) => (
+    <section class="note-folder-section" id={`folder-${group.folder}`}>
+      <div class="note-folder-head">
+        <h2>
+          <a href={group.href} class="note-folder-link">
+            📁 {group.label}
+          </a>
+        </h2>
+        <span class="note-folder-count">{group.notes.length} 条笔记</span>
+      </div>
+      {group.description && <p class="note-folder-desc">{group.description}</p>}
+
+      <ul class="section-ul">
+        {group.notes.map((note) => (
+          <li class="section-li">
+            <div class="section">
+              <p class="meta">
+                <time datetime={note.pubDate.toISOString()}>
+                  {formatDateZh(note.pubDate)}
+                </time>
+              </p>
+              <div class="desc">
+                <h3>
+                  <a href={note.href} class="internal" data-slug={note.slug}>
+                    {note.title}
+                  </a>
+                  <span class="maturity-pill" title={`笔记成熟度: ${note.maturity}`}>
+                    {MATURITY_LABELS[note.maturity] ?? note.maturity}
+                  </span>
+                </h3>
+                {note.description && <p class="note-excerpt">{note.description}</p>}
+              </div>
+              <TagPills tags={note.tags} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style>
+  .note-folder-section {
+    padding: 0.75rem 0 1.25rem;
+    border-bottom: 1px solid var(--lightgray);
+  }
+  .note-folder-section:last-child {
+    border-bottom: none;
+  }
+  .note-folder-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .note-folder-head h2 {
+    margin: 0.75rem 0 0.35rem;
+    font-size: 1.28rem;
+  }
+  .note-folder-link {
+    color: var(--dark);
+    font-weight: 600;
+  }
+  .note-folder-link:hover {
+    color: var(--tertiary);
+  }
+  .note-folder-count {
+    font-size: 0.82rem;
+    font-family: var(--codeFont);
+    color: var(--gray);
+    white-space: nowrap;
+  }
+  .note-folder-desc {
+    margin: 0 0 0.75rem;
+    font-size: 0.92rem;
+    color: var(--darkgray);
+    opacity: 0.85;
+  }
+  .maturity-pill {
+    display: inline-block;
+    margin-left: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--gray);
+    vertical-align: middle;
+  }
+  .note-excerpt {
+    margin: 0.2rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--darkgray);
+    opacity: 0.82;
+  }
+</style>

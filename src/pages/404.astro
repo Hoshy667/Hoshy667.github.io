@@ -1,0 +1,37 @@
+---
+import QuartzLayout from "../layouts/QuartzLayout.astro";
+---
+
+<QuartzLayout
+  title="页面未找到 (404)"
+  description="所访问的页面不存在或已迁移。"
+  currentPath="/404"
+  slug="404"
+  pageType="404"
+  showRightSidebar={false}
+  showReaderMode={false}
+>
+  <Fragment slot="before-article">
+    <h1 class="article-title">404 · 页面未找到</h1>
+  </Fragment>
+
+  <div class="callout" data-callout="info">
+    <div class="callout-title">
+      <span class="callout-icon" aria-hidden="true"></span>
+      <span class="callout-title-inner">提示</span>
+    </div>
+    <div class="callout-content">
+      <p>你访问的链接可能已更改名称、归档至其他目录，或者是一条尚未落笔的思考笔记。</p>
+    </div>
+  </div>
+
+  <p>你可以按下 <code>⌘K</code> / <code>Ctrl+K</code> 打开站内搜索，或从以下入口继续浏览：</p>
+
+  <ul>
+    <li><a href="/" class="internal">返回学术主页</a></li>
+    <li><a href="/publications" class="internal">浏览论文发表</a></li>
+    <li><a href="/blog" class="internal">浏览博客文章</a></li>
+    <li><a href="/notes" class="internal">探索思考笔记</a></li>
+    <li><a href="/tags" class="internal">按标签索引浏览</a></li>
+  </ul>
+</QuartzLayout>

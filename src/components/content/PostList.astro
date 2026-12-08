@@ -1,0 +1,222 @@
+---
+import type { BlogPostSummary, WritingSummary } from "../../types/content.ts";
+import { CATEGORY_LABELS, formatDateZh } from "../../lib/markdown/slug.ts";
+import TagPills from "./TagPills.astro";
+
+interface Props {
+  posts: WritingSummary[];
+  enableFilters?: boolean;
+  emptyText?: string;
+}
+
+const {
+  posts = [],
+  enableFilters = false,
+  emptyText = "暂无内容。",
+} = Astro.props;
+
+const blogPosts = posts.filter((p): p is BlogPostSummary => p.kind === "blog");
+const categories = Array.from(new Set(blogPosts.map((p) => p.category)));
+const allTags = Array.from(new Set(posts.flatMap((p) => p.tags))).sort((a, b) =>
+  a.localeCompare(b, "zh-CN"),
+);
+---
+
+<div class="post-list-root" data-post-list>
+  {enableFilters && (categories.length > 0 || allTags.length > 0) && (
+    <div class="list-filter-bar" role="region" aria-label="筛选文章">
+      {categories.length > 0 && (
+        <div class="filter-group" data-filter-group="category">
+          <button
+            type="button"
+            class="filter-pill is-active"
+            data-filter-category="all"
+            aria-pressed="true"
+          >
+            全部
+          </button>
+          {categories.map((cat) => (
+            <button
+              type="button"
+              class="filter-pill"
+              data-filter-category={cat}
+              aria-pressed="false"
+            >
+              {CATEGORY_LABELS[cat] ?? cat}
+            </button>
+          ))}
+        </div>
+      )}
+      {allTags.length > 0 && (
+        <div class="filter-group filter-group-tags" data-filter-group="tag">
+          <button
+            type="button"
+            class="filter-pill is-active"
+            data-filter-tag="all"
+            aria-pressed="true"
+          >
+            全部标签
+          </button>
+          {allTags.map((tag) => (
+            <button
+              type="button"
+              class="filter-pill"
+              data-filter-tag={tag.toLowerCase()}
+              aria-pressed="false"
+            >
+              #{tag}
+            </button>
+          ))}
+        </div>
+      )}
+      <p class="filter-status" data-filter-count>
+        共 {posts.length} 篇
+      </p>
+    </div>
+  )}
+
+  {posts.length === 0 ? (
+    <p class="empty-state">{emptyText}</p>
+  ) : (
+    <ul class="section-ul">
+      {posts.map((post) => (
+        <li
+          class="section-li"
+          data-post-item
+          data-category={post.kind === "blog" ? post.category : post.folder}
+          data-tags={post.tags.map((t) => t.toLowerCase()).join(",")}
+        >
+          <div class="section">
+            <p class="meta">
+              <time datetime={post.pubDate.toISOString()}>
+                {formatDateZh(post.pubDate)}
+              </time>
+            </p>
+            <div class="desc">
+              <h3>
+                <a href={post.href} class="internal" data-slug={post.slug}>
+                  {post.title}
+                </a>
+              </h3>
+              {post.description && <p class="item-excerpt">{post.description}</p>}
+            </div>
+            <TagPills tags={post.tags} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  )}
+</div>
+
+<style>
+  .list-filter-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin: 1rem 0 0.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--lightgray);
+  }
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .filter-pill {
+    appearance: none;
+    cursor: pointer;
+    border: 1px solid var(--lightgray);
+    background: transparent;
+    color: var(--darkgray);
+    border-radius: 999px;
+    padding: 0.18rem 0.72rem;
+    font-size: 0.84rem;
+    font-family: var(--bodyFont);
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+  .filter-pill:hover {
+    border-color: var(--secondary);
+    color: var(--secondary);
+  }
+  .filter-pill.is-active {
+    background: var(--secondary);
+    color: var(--light);
+    border-color: var(--secondary);
+  }
+  .filter-status {
+    margin: 0.15rem 0 0;
+    font-size: 0.85rem;
+    color: var(--gray);
+  }
+  .item-excerpt {
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--darkgray);
+    opacity: 0.82;
+  }
+  .section-li[hidden] {
+    display: none;
+  }
+  .empty-state {
+    color: var(--gray);
+    margin: 1.5rem 0;
+  }
+</style>
+
+<script>
+  function initPostListFilters() {
+    document.querySelectorAll<HTMLElement>("[data-post-list]").forEach((root) => {
+      if (root.dataset.bound === "1") return;
+      root.dataset.bound = "1";
+
+      let activeCategory = "all";
+      let activeTag = "all";
+
+      const items = Array.from(root.querySelectorAll<HTMLElement>("[data-post-item]"));
+      const countEl = root.querySelector<HTMLElement>("[data-filter-count]");
+      const catBtns = root.querySelectorAll<HTMLButtonElement>("[data-filter-category]");
+      const tagBtns = root.querySelectorAll<HTMLButtonElement>("[data-filter-tag]");
+
+      const apply = () => {
+        let visible = 0;
+        for (const item of items) {
+          const itemCat = item.dataset.category ?? "";
+          const itemTags = (item.dataset.tags ?? "").split(",").filter(Boolean);
+          const matchCat = activeCategory === "all" || itemCat === activeCategory;
+          const matchTag = activeTag === "all" || itemTags.includes(activeTag);
+          const show = matchCat && matchTag;
+          item.hidden = !show;
+          if (show) visible++;
+        }
+        if (countEl) countEl.textContent = `共 ${visible} 篇`;
+      };
+
+      catBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.filterCategory ?? "all";
+          catBtns.forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle("is-active", on);
+            b.setAttribute("aria-pressed", String(on));
+          });
+          apply();
+        });
+      });
+
+      tagBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeTag = btn.dataset.filterTag ?? "all";
+          tagBtns.forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle("is-active", on);
+            b.setAttribute("aria-pressed", String(on));
+          });
+          apply();
+        });
+      });
+    });
+  }
+
+  document.addEventListener("astro:page-load", initPostListFilters);
+</script>

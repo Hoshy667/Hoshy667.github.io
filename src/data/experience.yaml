@@ -1,0 +1,28 @@
+# ==============================================================================
+# 教育背景与研究经历 / CV & Experience
+# 荣誉奖项、学术服务、教学经历等栏目当前留空，待后续补充真实记录后自动展示。
+# ==============================================================================
+
+education:
+  - institution: "四川农业大学 (Sichuan Agricultural University)"
+    degree: "本科 · 信科 202402"
+    period: "2024 – Present"
+    highlights:
+      - "学习与实践方向：计算机视觉、深度学习、视频生理信号分析（rPPG）"
+      - "开发与实验技能：Python / PyTorch 模型训练与评估、Linux / SSH / Git 远程实验管理，以及日志/检查点/频谱误差分析"
+
+experience:
+  - organization: "大湾区大学 (Greater Bay Area University)"
+    role: "AI Research Intern"
+    period: "Present"
+    summary: "围绕面部视频心率估计（rPPG）开展跨数据域持续学习实验、模型适配与实验结果分析（PhysCTTA）。"
+    highlights:
+      - "围绕面部视频心率估计，开展跨数据域持续学习实验，参与模型适配与实验结果分析。"
+      - "比较原型适配方案，结合检查点对照和逐视频频谱分析，排查跨域预测偏差。"
+      - "形成覆盖 UBFC-rPPG、PURE、BUAA、COHFACE、PhysDrive、MMPD 共 6 个数据域的实验配置，支持逐域适应与心率误差对比。"
+
+awards: []
+
+service: []
+
+teaching: []

@@ -1,0 +1,147 @@
+---
+import QuartzLayout from "../layouts/QuartzLayout.astro";
+import LocalGraph from "../components/content/LocalGraph.astro";
+import ExperienceSection from "../components/academic/ExperienceSection.astro";
+import SocialLinks from "../components/academic/SocialLinks.astro";
+import {
+  getExperienceData,
+  getProfileData,
+} from "../lib/academic/loader.ts";
+import type { TocHeading } from "../types/shell.ts";
+
+const profile = getProfileData();
+const experience = getExperienceData();
+const cvDownloadUrl = profile.cvUrl;
+
+const headings: TocHeading[] = [
+  ...(experience.education.length > 0
+    ? [{ depth: 2, slug: "education", text: "教育背景" }]
+    : []),
+  ...(experience.experience.length > 0
+    ? [{ depth: 2, slug: "experience", text: "研究经历" }]
+    : []),
+  ...(experience.awards.length > 0
+    ? [{ depth: 2, slug: "awards", text: "荣誉奖项" }]
+    : []),
+  ...(experience.service.length > 0
+    ? [{ depth: 2, slug: "service", text: "学术服务" }]
+    : []),
+  ...(experience.teaching && experience.teaching.length > 0
+    ? [{ depth: 2, slug: "teaching", text: "教学经历" }]
+    : []),
+  { depth: 2, slug: "contact", text: "联系方式" },
+];
+---
+
+<QuartzLayout
+  title="简历 / CV"
+  description={`${profile.nameNative ?? profile.name} — 教育背景、研究经历、荣誉奖项、学术服务与联系方式`}
+  currentPath="/cv"
+  slug="cv"
+  pageType="academic"
+  breadcrumbs={[{ label: "Home", href: "/" }, { label: "简历 / CV" }]}
+  headings={headings}
+  showRightSidebar={true}
+  showToc={true}
+  showReaderMode={true}
+>
+  <Fragment slot="before-article">
+    <h1 class="article-title">简历 / Curriculum Vitae</h1>
+    <p show-comma="true" class="content-meta">
+      <span>{profile.nameNative ? `${profile.nameNative} (${profile.name})` : profile.name}</span>
+      <span>{profile.role}</span>
+    </p>
+  </Fragment>
+
+  <div class="callout" data-callout="info">
+    <div class="callout-title">
+      <div class="callout-icon" aria-hidden="true"></div>
+      <div class="callout-title-inner">
+        <p>{cvDownloadUrl ? "完整简历下载与快速联系" : "简历说明与快速联系"}</p>
+      </div>
+    </div>
+    <div class="callout-content">
+      {
+        cvDownloadUrl ? (
+          <p>
+            可在此下载完整版简历文件：
+            <a href={cvDownloadUrl} download>
+              下载简历文件 ({cvDownloadUrl.split("/").pop()})
+            </a>
+            ，或浏览 <a class="internal" href="/publications">论文发表</a>。
+          </p>
+        ) : (
+          <p>
+            当前暂未上传公开 PDF 简历；后续可将脱敏版 PDF 放入{" "}
+            <code>public/files/</code> 并在 <code>src/data/profile.yaml</code>{" "}
+            中配置 <code>cvUrl</code> 启用下载。
+          </p>
+        )
+      }
+      <p class="acad-cv-quick-contact">
+        <span>学术交流与合作联系：</span>
+        <button
+          type="button"
+          class="acad-social-pill"
+          data-copy-email
+          data-email-user={profile.emailUser}
+          data-email-domain={profile.emailDomain}
+          title="点击复制邮箱地址 / Click to copy email"
+        >
+          <span data-email-label>
+            点击复制邮箱 ({profile.emailUser} [at] {profile.emailDomain})
+          </span>
+        </button>
+      </p>
+    </div>
+  </div>
+
+  <ExperienceSection experience={experience} />
+
+  <hr />
+
+  <section aria-labelledby="contact">
+    <h2 id="contact">联系方式 / Contact</h2>
+    {
+      profile.contactNotes && profile.contactNotes.length > 0 && (
+        <ul class="acad-cv-list">
+          {profile.contactNotes.map((note) => (
+            <li class="acad-cv-row">
+              <div class="acad-cv-period">{note.label}</div>
+              <div class="acad-cv-detail">
+                {note.href ? (
+                  <a
+                    class={note.href.startsWith("http") ? "external" : "internal"}
+                    href={note.href}
+                    target={note.href.startsWith("http") ? "_blank" : undefined}
+                    rel={note.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  >
+                    {note.value}
+                  </a>
+                ) : (
+                  <span>{note.value}</span>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <SocialLinks
+      socials={profile.socials}
+      emailUser={profile.emailUser}
+      emailDomain={profile.emailDomain}
+    />
+  </section>
+
+  <LocalGraph currentSlug="cv" slot="right-sidebar-top" />
+</QuartzLayout>
+
+<style>
+  .acad-cv-quick-contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+</style>

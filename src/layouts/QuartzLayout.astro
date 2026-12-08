@@ -1,0 +1,150 @@
+---
+import "lxgw-wenkai-webfont/lxgwwenkai-regular.css";
+import "lxgw-wenkai-webfont/lxgwwenkai-bold.css";
+import "katex/dist/katex.min.css";
+
+import "../styles/tokens.css";
+import "../styles/base.css";
+import "../styles/layout.css";
+import "../styles/markdown.css";
+import "../styles/callouts.css";
+import "../styles/academic.css";
+
+import type { QuartzLayoutProps } from "../types/shell.ts";
+import { getNavigationData } from "../lib/academic/loader.ts";
+import { getExplorerTree } from "../lib/markdown/index.ts";
+
+import BaseHead from "./BaseHead.astro";
+import PageTitle from "../components/shell/PageTitle.astro";
+import Toolbar from "../components/shell/Toolbar.astro";
+import Explorer from "../components/shell/Explorer.astro";
+import Breadcrumbs from "../components/shell/Breadcrumbs.astro";
+import TableOfContents from "../components/shell/TableOfContents.astro";
+import SearchModal from "../components/shell/SearchModal.astro";
+import PopoverScript from "../components/shell/PopoverScript.astro";
+import Footer from "../components/shell/Footer.astro";
+
+type Props = QuartzLayoutProps;
+
+const {
+  title,
+  description,
+  currentPath,
+  slug,
+  pageType = "article",
+  breadcrumbs,
+  headings = [],
+  showToc = true,
+  showRightSidebar,
+  showReaderMode,
+  ogType = "website",
+  ogImage,
+  publishedTime,
+  modifiedTime,
+  lang,
+} = Astro.props;
+
+const nav = getNavigationData();
+const explorerNodes = await getExplorerTree();
+
+const isListPage = pageType === "blog-list" || pageType === "note-list" || pageType === "tag";
+const resolvedShowRight = showRightSidebar ?? !isListPage;
+const resolvedShowReader = showReaderMode ?? resolvedShowRight;
+const resolvedShowToc = resolvedShowRight && showToc && headings.length > 0;
+const resolvedLang = lang ?? nav.locale ?? "zh";
+const resolvedTheme = nav.defaultTheme ?? "dark";
+const resolvedSlug =
+  slug ??
+  (() => {
+    try {
+      return decodeURI(currentPath || "/").replace(/^\/+|\/+$/g, "") || "index";
+    } catch {
+      return (currentPath || "/").replace(/^\/+|\/+$/g, "") || "index";
+    }
+  })();
+
+const hasBeforeArticle = Astro.slots.has("before-article");
+const hasAfterArticle = Astro.slots.has("after-article");
+const hasBreadcrumbs = Array.isArray(breadcrumbs) && breadcrumbs.length > 0;
+---
+
+<!doctype html>
+<html lang={resolvedLang} saved-theme={resolvedTheme}>
+  <head>
+    <BaseHead
+      title={title}
+      description={description}
+      currentPath={currentPath}
+      ogType={ogType}
+      ogImage={ogImage}
+      publishedTime={publishedTime}
+      modifiedTime={modifiedTime}
+      lang={resolvedLang}
+      defaultTheme={resolvedTheme}
+      siteName={nav.siteTitle}
+      titleSuffix={nav.titleSuffix}
+    />
+  </head>
+  <body
+    class={resolvedTheme === "dark" ? "theme-dark" : "theme-light"}
+    data-slug={resolvedSlug}
+    data-page-type={pageType}
+  >
+    <div class="navigation-progress" aria-hidden="true"></div>
+
+    <div id="quartz-root" class="page">
+      <div
+        id="quartz-body"
+        data-right-sidebar={resolvedShowRight ? "true" : "false"}
+      >
+        <!-- Left Sticky Rail (becomes sticky 68px top bar on <= 800px) -->
+        <aside class="left sidebar" aria-label="站点导航">
+          <PageTitle title={nav.siteTitle} href="/" />
+          <Toolbar showReaderMode={resolvedShowReader} />
+          <Explorer
+            quickLinks={nav.quickLinks}
+            nodes={explorerNodes}
+            currentPath={currentPath}
+          />
+        </aside>
+
+        <!-- Center Page Header (Breadcrumbs + ArticleHeader / NoteProperties) -->
+        <header class="page-header">
+          {hasBreadcrumbs && <Breadcrumbs items={breadcrumbs!} />}
+          {hasBeforeArticle && <slot name="before-article" />}
+        </header>
+
+        <!-- Center Reading Column -->
+        <main class="center">
+          <article class="popover-hint">
+            <slot />
+          </article>
+          {hasAfterArticle && (
+            <div class="page-footer">
+              <slot name="after-article" />
+            </div>
+          )}
+        </main>
+
+        <!-- Right Sticky Rail (LocalGraph + TOC + Backlinks / RecentNotes) -->
+        {resolvedShowRight && (
+          <aside class="right sidebar" aria-label="页面辅助栏">
+            <slot name="right-sidebar-top" />
+            {resolvedShowToc && <TableOfContents headings={headings} />}
+            <slot name="right-sidebar-bottom" />
+          </aside>
+        )}
+
+        <!-- Footer -->
+        <Footer
+          siteTitle={nav.siteTitle}
+          credit={nav.footerCredit}
+          links={nav.footerLinks}
+        />
+      </div>
+    </div>
+
+    <SearchModal />
+    <PopoverScript />
+  </body>
+</html>

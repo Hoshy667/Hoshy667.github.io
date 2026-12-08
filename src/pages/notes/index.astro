@@ -1,0 +1,39 @@
+---
+import QuartzLayout from "../../layouts/QuartzLayout.astro";
+import NoteFolderList from "../../components/content/NoteFolderList.astro";
+import { getNoteFolderGroups } from "../../lib/markdown/index.ts";
+
+const groups = await getNoteFolderGroups();
+const totalCount = groups.reduce((acc, g) => acc + g.notes.length, 0);
+---
+
+<QuartzLayout
+  title="思考笔记"
+  description="按主题组织的数字花园与研究思考笔记：LLM & RL、生成模型、系统阅读与随想札记。"
+  currentPath="/notes"
+  slug="notes"
+  pageType="note-list"
+  breadcrumbs={[{ label: "Home", href: "/" }, { label: "思考笔记" }]}
+  showRightSidebar={false}
+  showReaderMode={false}
+>
+  <div class="page-header-inline">
+    <h1 class="article-title">思考笔记</h1>
+    <p class="content-meta">此知识库下共有 {totalCount} 条笔记，分属 {groups.length} 个主题目录。</p>
+  </div>
+
+  <div class="callout" data-callout="info">
+    <div class="callout-title">
+      <div class="callout-icon" aria-hidden="true"></div>
+      <div class="callout-title-inner">数字花园说明</div>
+    </div>
+    <div class="callout-content">
+      <p>
+        这里的笔记按主题而非严格时间线组织，彼此通过双向链接和关系图谱交织，并标注成熟度：
+        <code>🌱 seedling</code>（初步想法）、<code>🌿 budding</code>（持续生长）、<code>🌳 evergreen</code>（相对完备）。
+      </p>
+    </div>
+  </div>
+
+  <NoteFolderList groups={groups} />
+</QuartzLayout>

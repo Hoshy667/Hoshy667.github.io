@@ -1,0 +1,219 @@
+---
+interface Props {
+  subtitle?: string;
+  alt?: string;
+}
+
+const {
+  subtitle,
+  alt = "极简手绘书桌、月门拱廊与松枝线稿插画 / Minimalist editorial ink line-art banner",
+} = Astro.props;
+---
+
+<figure class="acad-banner">
+  <svg
+    class="acad-banner-svg"
+    viewBox="0 0 790 176"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    role="img"
+    aria-label={alt}
+  >
+    {/* Distant serene mountain & cloud horizon lines */}
+    <path
+      d="M28 148 Q115 126 196 142 T348 138 T530 143 T762 146"
+      stroke="currentColor"
+      stroke-opacity="0.22"
+      stroke-width="1.15"
+      stroke-linecap="round"
+    />
+    <path
+      d="M52 156 L738 156"
+      stroke="currentColor"
+      stroke-opacity="0.32"
+      stroke-width="1"
+      stroke-linecap="round"
+    />
+
+    {/* Left courtyard pine branch & fine needles */}
+    <path
+      d="M54 58 C96 48, 138 56, 186 74"
+      stroke="currentColor"
+      stroke-opacity="0.72"
+      stroke-width="1.45"
+      stroke-linecap="round"
+    />
+    <path
+      d="M110 54 C128 40, 150 36, 174 38"
+      stroke="currentColor"
+      stroke-opacity="0.58"
+      stroke-width="1.2"
+      stroke-linecap="round"
+    />
+    <path
+      d="M144 61 C158 56, 173 56, 192 61"
+      stroke="currentColor"
+      stroke-opacity="0.48"
+      stroke-width="1.1"
+      stroke-linecap="round"
+    />
+    {/* Pine needle fans */}
+    <g stroke="currentColor" stroke-opacity="0.62" stroke-width="1.05" stroke-linecap="round">
+      <path d="M98 52 L90 41 M98 52 L100 39 M98 52 L108 42" />
+      <path d="M138 41 L130 30 M138 41 L141 28 M138 41 L150 32" />
+      <path d="M168 38 L163 27 M168 38 L174 26 M168 38 L182 32" />
+      <path d="M174 68 L170 57 M174 68 L182 59 M174 68 L188 67" />
+    </g>
+
+    {/* Central minimalist garden moon-gate archway */}
+    <path
+      d="M276 156 A126 126 0 1 1 514 156"
+      stroke="currentColor"
+      stroke-opacity="0.78"
+      stroke-width="1.5"
+      stroke-linecap="round"
+    />
+    <path
+      d="M286 156 A116 116 0 1 1 504 156"
+      stroke="currentColor"
+      stroke-opacity="0.28"
+      stroke-width="1"
+      stroke-dasharray="3 5"
+      stroke-linecap="round"
+    />
+
+    {/* Subtle courtyard wall eaves flanking the moon-gate */}
+    <path
+      d="M204 156 L204 86 L276 86 M514 86 L586 86 L586 156"
+      stroke="currentColor"
+      stroke-opacity="0.45"
+      stroke-width="1.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M196 86 C214 80, 244 79, 278 81 M512 81 C546 79, 576 80, 594 86"
+      stroke="currentColor"
+      stroke-opacity="0.65"
+      stroke-width="1.4"
+      stroke-linecap="round"
+    />
+
+    {/* Minimalist scholar's tea & reading table inside archway */}
+    <path
+      d="M326 126 L464 126 M336 126 L336 156 M454 126 L454 156 M336 135 L454 135"
+      stroke="currentColor"
+      stroke-opacity="0.82"
+      stroke-width="1.35"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    {/* Open notebook / manuscript pages on desk */}
+    <path
+      d="M352 125 C362 117, 377 117, 388 123 C399 117, 414 117, 424 125"
+      stroke="currentColor"
+      stroke-opacity="0.88"
+      stroke-width="1.35"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M388 123 L388 111"
+      stroke="currentColor"
+      stroke-opacity="0.45"
+      stroke-width="1"
+      stroke-linecap="round"
+    />
+    <path
+      d="M356 125 L354 113 C364 107, 377 107, 388 111 C399 107, 412 107, 422 113 L420 125"
+      stroke="currentColor"
+      stroke-opacity="0.6"
+      stroke-width="1.15"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    {/* Tiny manuscript text lines */}
+    <path
+      d="M362 115 L380 115 M364 119 L378 119 M396 115 L414 115 M398 119 L410 119"
+      stroke="currentColor"
+      stroke-opacity="0.38"
+      stroke-width="0.95"
+      stroke-linecap="round"
+    />
+
+    {/* Teacup & delicate rising steam */}
+    <path
+      d="M435 125 L437 115 L451 115 L453 125 Z"
+      stroke="currentColor"
+      stroke-opacity="0.8"
+      stroke-width="1.2"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M441 110 C439 105, 444 102, 442 97"
+      stroke="currentColor"
+      stroke-opacity="0.42"
+      stroke-width="1"
+      stroke-linecap="round"
+    />
+    <path
+      d="M447 111 C446 106, 450 104, 449 99"
+      stroke="currentColor"
+      stroke-opacity="0.34"
+      stroke-width="0.95"
+      stroke-linecap="round"
+    />
+
+    {/* Right-side constellation / knowledge-graph motif echoing Quartz graph */}
+    <g stroke="var(--secondary, currentColor)" stroke-opacity="0.42" stroke-width="1">
+      <line x1="618" y1="68" x2="658" y2="48" />
+      <line x1="658" y1="48" x2="704" y2="66" />
+      <line x1="658" y1="48" x2="674" y2="96" />
+      <line x1="618" y1="68" x2="674" y2="96" />
+      <line x1="674" y1="96" x2="726" y2="108" />
+      <line x1="704" y1="66" x2="726" y2="108" />
+    </g>
+    <g>
+      <circle cx="658" cy="48" r="3.4" fill="var(--tertiary, currentColor)" fill-opacity="0.85" />
+      <circle cx="618" cy="68" r="2.6" fill="currentColor" fill-opacity="0.55" />
+      <circle cx="704" cy="66" r="2.8" fill="none" stroke="var(--tertiary, currentColor)" stroke-width="1.35" />
+      <circle cx="674" cy="96" r="3" fill="var(--secondary, currentColor)" fill-opacity="0.7" />
+      <circle cx="726" cy="108" r="2.3" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.2" />
+    </g>
+
+    {/* Crescent moon & calm cloud line inside upper arch */}
+    <path
+      d="M396 46 A11 11 0 1 0 409 59 A8.5 8.5 0 1 1 396 46 Z"
+      stroke="var(--tertiary, currentColor)"
+      stroke-opacity="0.78"
+      stroke-width="1.2"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M328 74 C346 70, 362 72, 376 74 M422 68 C438 65, 452 67, 466 70"
+      stroke="currentColor"
+      stroke-opacity="0.24"
+      stroke-width="1"
+      stroke-linecap="round"
+    />
+  </svg>
+  {subtitle && <figcaption class="acad-banner-caption">{subtitle}</figcaption>}
+</figure>
+
+<style>
+  .acad-banner-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 176px;
+    background: transparent;
+  }
+
+  .acad-banner-caption {
+    margin-top: 0.35rem;
+    font-size: 0.84rem;
+    color: var(--gray);
+    text-align: center;
+  }
+</style>

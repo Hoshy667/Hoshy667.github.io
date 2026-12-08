@@ -1,0 +1,28 @@
+# Build output & Astro generated types
+dist/
+.astro/
+
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs & caches
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+.cache/
+
+# Local planning & design notes (keep private / local)
+docs/
+
+# macOS & Editor
+.DS_Store
+*.swp
+*.swo
+.vscode/*
+!.vscode/extensions.json
+.idea/

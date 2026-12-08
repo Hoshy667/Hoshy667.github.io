@@ -1,0 +1,77 @@
+---
+import type { NewsItem } from "../../types/academic.ts";
+import { renderInlineMarkdown } from "../../lib/academic/loader.ts";
+
+interface Props {
+  items: NewsItem[];
+  initialCount?: number;
+}
+
+const { items, initialCount = 5 } = Astro.props;
+const visibleItems = items.slice(0, initialCount);
+const earlierItems = items.slice(initialCount);
+---
+
+<div class="acad-news">
+  <ul class="acad-news-list">
+    {
+      visibleItems.map((item) => (
+        <li
+          class:list={["acad-news-row", item.highlight && "is-highlight"]}
+          data-category={item.category}
+        >
+          <time class="acad-news-date" datetime={item.date}>
+            {item.date}
+          </time>
+          <div
+            class="acad-news-body"
+            set:html={renderInlineMarkdown(item.content)}
+          />
+        </li>
+      ))
+    }
+  </ul>
+
+  {
+    earlierItems.length > 0 && (
+      <details class="note-properties acad-news-earlier">
+        <summary class="note-properties-header">
+          <span>更早动态 / Earlier News</span>
+          <span class="note-properties-count">{earlierItems.length}</span>
+        </summary>
+        <div class="acad-news-earlier-body">
+          <ul class="acad-news-list">
+            {earlierItems.map((item) => (
+              <li
+                class:list={["acad-news-row", item.highlight && "is-highlight"]}
+                data-category={item.category}
+              >
+                <time class="acad-news-date" datetime={item.date}>
+                  {item.date}
+                </time>
+                <div
+                  class="acad-news-body"
+                  set:html={renderInlineMarkdown(item.content)}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </details>
+    )
+  }
+</div>
+
+<style>
+  .acad-news-earlier {
+    margin-top: 0.75rem;
+  }
+
+  .acad-news-earlier-body {
+    padding: 0.6rem 0.8rem 0.35rem;
+  }
+
+  .acad-news-earlier-body .acad-news-list {
+    margin: 0;
+  }
+</style>
