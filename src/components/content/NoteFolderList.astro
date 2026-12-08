@@ -23,36 +23,45 @@ const { groups = [] } = Astro.props;
       </div>
       {group.description && <p class="note-folder-desc">{group.description}</p>}
 
-      <ul class="section-ul">
-        {group.notes.map((note) => (
-          <li class="section-li">
-            <div class="section">
-              <p class="meta">
-                <time datetime={note.pubDate.toISOString()}>
-                  {formatDateZh(note.pubDate)}
-                </time>
-              </p>
-              <div class="desc">
-                <h3>
-                  <a href={note.href} class="internal" data-slug={note.slug}>
-                    {note.title}
-                  </a>
-                  <span class="maturity-pill" title={`笔记成熟度: ${note.maturity}`}>
-                    {MATURITY_LABELS[note.maturity] ?? note.maturity}
-                  </span>
-                </h3>
-                {note.description && <p class="note-excerpt">{note.description}</p>}
+      {group.notes.length === 0 ? (
+        <p class="note-folder-empty">暂无笔记，待后续补充。</p>
+      ) : (
+        <ul class="section-ul">
+          {group.notes.map((note) => (
+            <li class="section-li">
+              <div class="section">
+                <p class="meta">
+                  <time datetime={note.pubDate.toISOString()}>
+                    {formatDateZh(note.pubDate)}
+                  </time>
+                </p>
+                <div class="desc">
+                  <h3>
+                    <a href={note.href} class="internal" data-slug={note.slug}>
+                      {note.title}
+                    </a>
+                    <span class="maturity-pill" title={`笔记成熟度: ${note.maturity}`}>
+                      {MATURITY_LABELS[note.maturity] ?? note.maturity}
+                    </span>
+                  </h3>
+                  {note.description && <p class="note-excerpt">{note.description}</p>}
+                </div>
+                <TagPills tags={note.tags} />
               </div>
-              <TagPills tags={note.tags} />
-            </div>
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   ))}
 </div>
 
 <style>
+  .note-folder-empty {
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem;
+    color: var(--gray);
+  }
   .note-folder-section {
     padding: 0.75rem 0 1.25rem;
     border-bottom: 1px solid var(--lightgray);

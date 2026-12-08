@@ -7,29 +7,15 @@ export interface FolderMetaInfo {
 }
 
 export const FOLDER_META: Record<string, FolderMetaInfo> = {
-  "llm-rl": {
-    label: "LLM & RL",
-    description:
-      "大语言模型后训练、策略梯度、RLVR 与奖励/得分中心化等数学推导与实验笔记。",
+  "post-training": {
+    label: "后训练",
+    description: "后训练相关笔记与思考记录。",
     order: 1,
   },
-  "generative-models": {
-    label: "生成模型",
-    description:
-      "扩散模型、Flow Matching 与 Rectified Flow 的常微分方程视角与采样直觉。",
+  "multimodal-understanding": {
+    label: "多模态理解",
+    description: "多模态理解相关笔记与思考记录。",
     order: 2,
-  },
-  "reading-notes": {
-    label: "系统阅读",
-    description:
-      "机器学习系统、推理引擎源码拆解与论文精读清单（持续迭代更新）。",
-    order: 3,
-  },
-  thinking: {
-    label: "随想札记",
-    description:
-      "关于科研品味、问题选择、长期写作与数字花园方法论的常青思考笔记。",
-    order: 4,
   },
 };
 

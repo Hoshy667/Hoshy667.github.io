@@ -169,6 +169,9 @@ export async function getRecentWriting(limit = 4): Promise<RecentNoteItem[]> {
 export async function getNoteFolderGroups(): Promise<NoteFolderGroup[]> {
   const notes = await getPublishedNotes();
   const byFolder = new Map<string, NoteSummary[]>();
+  for (const presetFolder of Object.keys(FOLDER_META)) {
+    byFolder.set(presetFolder, []);
+  }
   for (const note of notes) {
     const arr = byFolder.get(note.folder) ?? [];
     arr.push(note);

@@ -110,7 +110,7 @@ export const researchInterestSchema = z.object({
 
 export const researchDataSchema = z.object({
   intro: z.string().trim().optional(),
-  interests: z.array(researchInterestSchema).min(1),
+  interests: z.array(researchInterestSchema).default([]),
 });
 
 export const venueTypeSchema = z.enum([

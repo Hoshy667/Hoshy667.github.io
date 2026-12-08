@@ -23,8 +23,8 @@ pinned: true
 
 在日常研究与工程实践中，我将文字自然划分为两个层次：
 
-- **博客（`src/content/blog/`）**：面向完整阅读的长文、阶段性研究总结与教程，按时间线组织并同步输出至 `/rss.xml` 与 `/index.xml`。例如 [[post-training-alignment-notes|大模型后训练与强化学习对齐笔记]]。
-- **思考笔记（`src/content/notes/`）**：围绕具体概念、推导与阅读摘录的常青笔记（Digital Garden），按主题文件夹归档，并通过 `maturity` 标注成熟度：`seedling`（萌芽）、`budding`（生长）与 `evergreen`（常青）。例如 [[score-centering-derivation|策略梯度中的 Score Centering 推导]] 与 [[on-research-taste|关于科研品味与问题选择]]。
+- **博客（`src/content/blog/`）**：面向完整阅读的长文、阶段性总结与教程，按时间线组织并同步输出至 `/rss.xml` 与 `/index.xml`。
+- **思考笔记（`src/content/notes/`）**：围绕具体概念、推导与阅读摘录的常青笔记（Digital Garden），目前预设了 `post-training/`（后训练）与 `multimodal-understanding/`（多模态理解）两个主题目录，可通过 `maturity` 标注成熟度：`seedling`（萌芽）、`budding`（生长）与 `evergreen`（常青）。
 
 > [!tip]+ 写作小习惯（点击展开）
 > 不要等到一篇笔记“完美无瑕”才发布。先把关键公式、反例或直觉作为 `seedling` 写下来，随着后续阅读再不断补充双链与修订记录——这正是数字花园区别于传统静态博客的核心价值。

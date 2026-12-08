@@ -10,17 +10,16 @@ role: "AI Research Intern"
 affiliation: "大湾区大学 (Greater Bay Area University) · 四川农业大学 (信科 202402)"
 avatar: "/avatar.jpg"
 avatarAlt: "Hoshy Peng"
-bannerSubtitle: "视频生理信号分析、持续学习与个人思考笔记 · Personal Notes & Academic Homepage"
+bannerSubtitle: "个人笔记与学术主页 · Notes & Homepage"
 
 emailUser: "haoxiang0612"
 emailDomain: "gmail.com"
 
-tagline: "彭浩祥（Hoshy Peng）的学术主页与个人数字花园，关注计算机视觉、深度学习、视频生理信号分析（rPPG）与跨数据域持续学习。"
+tagline: "彭浩祥（Hoshy Peng）的个人博客与学术主页。"
 
 bioParagraphs:
-  - "你好，我是 **彭浩祥（Hoshy Peng）**，目前就读于 **四川农业大学**（本科 · 信科 202402），同时在 **大湾区大学（Greater Bay Area University）** 担任 **AI Research Intern**。"
-  - "我的学习与研究方向聚焦于 **计算机视觉**、**深度学习** 与 **视频生理信号分析（rPPG）**。目前主要围绕面部视频心率估计开展跨数据域持续学习实验、原型适配方案比较与逐视频频谱误差分析（PhysCTTA）。"
-  - "欢迎通过下方邮箱或 [GitHub](https://github.com/Hoshy667) 与我联系，也可以查看我的 [简历 / CV](/cv)，或浏览站内的 [博客](/blog) 与 [思考笔记](/notes)。"
+  - "你好，我是 **彭浩祥（Hoshy Peng）**，目前就读于 **四川农业大学**，同时在 **大湾区大学** 实习。"
+  - "这个网站用来记录自己的一些思考、博客与学习笔记，内容仍在持续整理中。欢迎通过下方邮箱或 [GitHub](https://github.com/Hoshy667) 与我交流。"
 
 socials:
   - label: "GitHub"

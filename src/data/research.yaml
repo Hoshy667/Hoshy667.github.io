@@ -1,33 +1,22 @@
 # ==============================================================================
 # 研究方向 / Research Interests
+# 留空时首页会自动隐藏「研究方向」板块；需要展示时取消下方注释并填写你自己的文字即可。
 # ==============================================================================
 
-intro: "目前的学习与实践聚焦于计算机视觉、视频生理信号分析（rPPG）及跨数据域持续学习实验工程："
+interests: []
 
-interests:
-  - id: "rppg-sensing"
-    title: "视频生理信号分析与 rPPG (Remote Physiological Measurement)"
-    summary: "围绕面部视频心率估计开展表征学习与时频分析，结合逐视频频谱分析排查跨域预测偏差。"
-    keywords:
-      - "rPPG"
-      - "Computer Vision"
-      - "Video Physiological Sensing"
-      - "Spectral Analysis"
-
-  - id: "continual-adaptation"
-    title: "跨数据域持续学习与模型适配 (Continual Learning & Adaptation)"
-    summary: "在 PhysCTTA 框架下覆盖 UBFC-rPPG、PURE、BUAA、COHFACE、PhysDrive、MMPD 等 6 个数据域开展原型适配与逐域持续学习评估。"
-    keywords:
-      - "Continual Learning"
-      - "Prototype Adaptation"
-      - "Cross-Domain rPPG"
-      - "PyTorch"
-
-  - id: "dl-systems-opensource"
-    title: "深度学习实验工程与开源工具实践 (Deep Learning Systems & Open Source)"
-    summary: "基于 Python、PyTorch、Linux 与 Git 构建远程实验评估工作流，并维护相关开源研究与效率工具项目（如 rPPG、opencode-antigravity-bridge）。"
-    keywords:
-      - "Python"
-      - "PyTorch"
-      - "Linux / Git"
-      - "AI Tooling"
+# 示例模板（随时按自己的话填写）：
+# intro: ""
+# interests:
+#   - id: "post-training"
+#     title: "后训练"
+#     summary: "用你自己的话简述关注的问题。"
+#     keywords:
+#       - "Post-Training"
+#     relatedFolder: "/notes/post-training"
+#   - id: "multimodal"
+#     title: "多模态理解"
+#     summary: "用你自己的话简述关注的问题。"
+#     keywords:
+#       - "Multimodal"
+#     relatedFolder: "/notes/multimodal-understanding"

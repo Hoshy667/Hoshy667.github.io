@@ -25,12 +25,13 @@ const publicationsData = getPublicationsData();
 const newsData = getNewsData();
 const recentWriting = await getRecentWriting(4);
 
+const hasResearch = research.interests.length > 0;
 const hasNews = newsData.items.length > 0;
 const hasSelectedPubs = publicationsData.publications.some((p) => p.selected);
 
 const headings: TocHeading[] = [
   { depth: 2, slug: "hello", text: "你好" },
-  { depth: 2, slug: "research", text: "研究方向" },
+  ...(hasResearch ? [{ depth: 2, slug: "research", text: "研究方向" }] : []),
   ...(hasNews ? [{ depth: 2, slug: "news", text: "最新动态" }] : []),
   ...(hasSelectedPubs
     ? [{ depth: 2, slug: "publications", text: "代表论文" }]
@@ -73,10 +74,15 @@ function formatIsoDate(date: Date): string {
   <h2 id="hello">你好</h2>
   <ProfileHero profile={profile} showBanner={false} />
 
-  <hr />
-
-  <h2 id="research">研究方向</h2>
-  <ResearchInterests research={research} />
+  {
+    hasResearch && (
+      <>
+        <hr />
+        <h2 id="research">研究方向</h2>
+        <ResearchInterests research={research} />
+      </>
+    )
+  }
 
   {
     hasNews && (
