@@ -7,7 +7,7 @@ name: "Hoshy Peng"
 nameNative: "彭浩祥"
 handle: "@Hoshy667"
 role: "AI Research Intern"
-affiliation: "大湾区大学 (Greater Bay Area University) · 四川农业大学 (信科 202402)"
+affiliation: "大湾区大学 (Great Bay University, GBU) · 四川农业大学 (信息与计算科学)"
 avatar: "/avatar.jpg"
 avatarAlt: "Hoshy Peng"
 bannerSubtitle: "个人笔记与学术主页 · Notes & Homepage"
@@ -18,7 +18,7 @@ emailDomain: "gmail.com"
 tagline: "彭浩祥（Hoshy Peng）的个人博客与学术主页。"
 
 bioParagraphs:
-  - "你好，我是 **彭浩祥（Hoshy Peng）**，目前就读于 **四川农业大学**，同时在 **大湾区大学** 实习。"
+  - "你好，我是 **彭浩祥（Hoshy Peng）**，目前就读于 **四川农业大学**（信息与计算科学），同时在 **大湾区大学（Great Bay University）** 实习，师从 [Zitong Yu](https://zitongyu.github.io/)。"
   - "这个网站用来记录自己的一些思考、博客与学习笔记，内容仍在持续整理中。欢迎通过下方邮箱或 [GitHub](https://github.com/Hoshy667) 与我交流。"
 
 socials:

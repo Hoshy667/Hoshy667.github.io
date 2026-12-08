@@ -5,15 +5,16 @@
 
 education:
   - institution: "四川农业大学 (Sichuan Agricultural University)"
-    degree: "本科 · 信科 202402"
+    degree: "本科 · 信息与计算科学"
     period: "2024 – Present"
     highlights:
       - "学习与实践方向：计算机视觉、深度学习、视频生理信号分析（rPPG）"
       - "开发与实验技能：Python / PyTorch 模型训练与评估、Linux / SSH / Git 远程实验管理，以及日志/检查点/频谱误差分析"
 
 experience:
-  - organization: "大湾区大学 (Greater Bay Area University)"
+  - organization: "大湾区大学 (Great Bay University, GBU)"
     role: "AI Research Intern"
+    advisor: "Zitong Yu"
     period: "Present"
     summary: "围绕面部视频心率估计（rPPG）开展跨数据域持续学习实验、模型适配与实验结果分析（PhysCTTA）。"
     highlights:
