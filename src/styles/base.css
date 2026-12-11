@@ -79,6 +79,18 @@ article li > strong {
   color: var(--dark);
 }
 
+article u {
+  text-decoration-line: underline;
+  text-underline-offset: 0.26em;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: color-mix(in srgb, var(--darkgray) 72%, transparent);
+}
+
+[id^="fig-"],
+#opening-quote {
+  scroll-margin-top: 5rem;
+}
+
 /* Headings */
 h1,
 h2,
@@ -277,9 +289,11 @@ img {
 
 p > img + em {
   display: block;
-  transform: translateY(-0.75rem);
-  color: var(--gray);
+  transform: translateY(-0.55rem);
+  color: color-mix(in srgb, var(--darkgray) 62%, var(--light));
   font-size: 0.88rem;
+  font-style: normal;
+  line-height: 1.55;
   text-align: center;
 }
 
